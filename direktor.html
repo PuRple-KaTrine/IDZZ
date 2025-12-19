@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кванториум - Директор</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Специфичные стили для директора */
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        
+        .report-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .report-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .report-card-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .report-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+        
+        .report-info {
+            flex: 1;
+        }
+        
+        .report-info h4 {
+            margin: 0 0 8px 0;
+            color: var(--text);
+        }
+        
+        .report-info p {
+            margin: 0;
+            color: var(--text-light);
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        
+        .report-stats {
+            background: var(--background);
+            border-radius: 8px;
+            padding: 16px;
+            margin: 20px 0;
+        }
+        
+        .report-stat {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .report-stat:last-child {
+            margin-bottom: 0;
+        }
+        
+        .stat-label {
+            color: var(--text-light);
+            font-size: 14px;
+        }
+        
+        .stat-value {
+            font-weight: 600;
+            color: var(--text);
+        }
+        
+        .report-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        
+        .reports-history .table {
+            margin-top: 16px;
+        }
+        
+        .report-options {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-top: 32px;
+            border: 1px solid var(--border);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .content {
+            padding: 32px;
+        }
+        
+        .module {
+            display: none;
+        }
+        
+        .module.active {
+            display: block;
+        }
+        
+        .form-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .reports-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .report-actions {
+                flex-direction: column;
+            }
+            
+            .action-buttons {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <div class="logo-icon"><i class="fas fa-atom"></i></div>
+                <div class="logo-text">Кванториум</div>
+            </div>
+        </div>
+
+        <div class="nav-section" id="navSection">
+            <div class="nav-item active" onclick="showModule('dashboard')">
+                <div class="nav-icon"><i class="fas fa-tachometer-alt"></i></div>
+                <div>Панель управления</div>
+            </div>
+            <div class="nav-item" onclick="showModule('reports')">
+                <div class="nav-icon"><i class="fas fa-chart-bar"></i></div>
+                <div>Отчетность</div>
+            </div>
+        </div>
+
+        <div class="user-section">
+            <div class="user-profile">
+                <div class="user-avatar" id="userAvatar">СМ</div>
+                <div class="user-info">
+                    <div class="user-name" id="userName">Сидорова М.В.</div>
+                    <div class="user-role" id="userRole">Директор</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <header class="header">
+            <h1 class="page-title" id="pageTitle">Панель управления</h1>
+            <div class="header-actions">
+                <button class="btn" onclick="showNotifications()">
+                    <i class="fas fa-bell"></i> Уведомления
+                </button>
+                <button class="btn btn-primary" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Выйти
+                </button>
+            </div>
+        </header>
+
+        <main class="content">
+            <!-- Дашборд -->
+            <div id="dashboard" class="module active">
+                <div class="dashboard-grid" id="dashboardGrid"></div>
+                <div class="table" id="recentActivityTable"></div>
+            </div>
+
+            <!-- Отчетность -->
+            <div id="reports" class="module">
+                <div class="form-container">
+                    <div class="reports-header">
+                        <h3><i class="fas fa-chart-bar"></i> Отчетность</h3>
+                        <p style="color: var(--text-light); margin-bottom: 32px;">Аналитика и отчеты по образовательной деятельности</p>
+                    </div>
+
+                    <!-- Карточки отчетов -->
+                    <div class="reports-grid">
+                        <!-- Отчет по оценочным листам педагогов -->
+                        <div class="report-card">
+                            <div class="report-card-header">
+                                <div class="report-icon" style="background: var(--primary);">
+                                    <i class="fas fa-clipboard-list"></i>
+                                </div>
+                                <div class="report-info">
+                                    <h4>Оценочные листы педагогов</h4>
+                                    <p>Анализ эффективности педагогической деятельности</p>
+                                </div>
+                            </div>
+                            <div class="report-stats">
+                                <div class="report-stat">
+                                    <span class="stat-label">Педагогов в системе:</span>
+                                    <span class="stat-value">18</span>
+                                </div>
+                                <div class="report-stat">
+                                    <span class="stat-label">Средний коэффициент:</span>
+                                    <span class="stat-value">78.4%</span>
+                                </div>
+                            </div>
+                            <div class="report-actions">
+                                <button class="btn btn-primary" onclick="generateTeachersEvaluationReport()">
+                                    <i class="fas fa-file-pdf"></i> Сгенерировать отчет
+                                </button>
+                                <button class="btn" onclick="previewTeachersReport()">
+                                    <i class="fas fa-eye"></i> Предпросмотр
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Отчет по кадровому составу -->
+                        <div class="report-card">
+                            <div class="report-card-header">
+                                <div class="report-icon" style="background: var(--info);">
+                                    <i class="fas fa-user-tie"></i>
+                                </div>
+                                <div class="report-info">
+                                    <h4>Кадровый состав</h4>
+                                    <p>Анализ персонала и кадровых ресурсов</p>
+                                </div>
+                            </div>
+                            <div class="report-stats">
+                                <div class="report-stat">
+                                    <span class="stat-label">Всего сотрудников:</span>
+                                    <span class="stat-value">28</span>
+                                </div>
+                                <div class="report-stat">
+                                    <span class="stat-label">Текучесть кадров:</span>
+                                    <span class="stat-value">3.2%</span>
+                                </div>
+                            </div>
+                            <div class="report-actions">
+                                <button class="btn btn-primary" onclick="generateStaffReport()">
+                                    <i class="fas fa-file-pdf"></i> Сгенерировать отчет
+                                </button>
+                                <button class="btn" onclick="previewStaffReport()">
+                                    <i class="fas fa-eye"></i> Предпросмотр
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Дополнительные опции отчетов -->
+                    <div class="report-options">
+                        <h4 style="margin-bottom: 16px;"><i class="fas fa-cog"></i> Настройки отчетов</h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Период отчета</label>
+                                <select class="form-control" id="reportPeriod" onchange="toggleCustomPeriod()">
+                                    <option value="current_month">Текущий месяц</option>
+                                    <option value="last_month">Прошлый месяц</option>
+                                    <option value="current_quarter">Текущий квартал</option>
+                                    <option value="last_quarter">Прошлый квартал</option>
+                                    <option value="current_year">Текущий год</option>
+                                    <option value="custom">Произвольный период</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Формат отчета</label>
+                                <select class="form-control" id="reportFormat">
+                                    <option value="pdf">PDF документ</option>
+                                    <option value="excel">Excel таблица</option>
+                                    <option value="word">Word документ</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Произвольный период -->
+                        <div id="customPeriod" class="hidden" style="margin-top: 16px;">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Дата начала</label>
+                                    <input type="date" class="form-control" id="startDate">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Дата окончания</label>
+                                    <input type="date" class="form-control" id="endDate">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- История отчетов -->
+                    <div class="reports-history">
+                        <h4 style="margin-bottom: 16px;"><i class="fas fa-history"></i> История сгенерированных отчетов</h4>
+                        <div class="table">
+                            <div class="table-header">
+                                <div>Название отчета</div>
+                                <div>Дата создания</div>
+                                <div>Период</div>
+                                <div>Формат</div>
+                                <div>Действия</div>
+                            </div>
+                            <div class="table-content" id="reportsHistoryContent">
+                                <!-- История будет добавляться динамически -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="notification" class="notification hidden">
+        <div class="notification-icon"></div>
+        <div class="notification-content">
+            <div class="notification-title" style="font-weight: 600; font-size: 14px;"></div>
+            <div class="notification-message" style="font-size: 13px; color: var(--text-light);"></div>
+        </div>
+    </div>
+
+    <script>
+        // Конфигурация директора
+        const DIRECTOR_CONFIG = {
+            modules: ['dashboard', 'reports'],
+            navItems: [
+                { id: 'dashboard', icon: 'fas fa-tachometer-alt', text: 'Панель управления' },
+                { id: 'reports', icon: 'fas fa-chart-bar', text: 'Отчетность' }
+            ],
+            dashboardStats: [
+                { title: 'Общий охват', value: '156', icon: 'fas fa-users', type: 'primary' },
+                { title: 'Методисты', value: '6', icon: 'fas fa-chalkboard-teacher', type: 'warning'},
+                { title: 'Педагоги', value: '18', icon: 'fas fa-chalkboard-teacher', type: 'warning' },
+                { title: 'Успеваемость', value: '85.2%', icon: 'fas fa-chart-line', type: 'success' }
+            ]
+        };
+
+        // Демо-данные отчетов
+        const reportsHistory = [
+            {
+                id: '1',
+                name: 'Отчет по оценочным листам педагогов',
+                date: '25.10.2024',
+                period: 'Октябрь 2024',
+                format: 'PDF',
+                size: '2.4 MB'
+            },
+            {
+                id: '2',
+                name: 'Статистика кадрового состава',
+                date: '24.10.2024',
+                period: 'III квартал 2024',
+                format: 'Excel',
+                size: '1.8 MB'
+            }
+        ];
+
+        // Загрузка приложения
+        document.addEventListener('DOMContentLoaded', function() {
+            const userData = JSON.parse(localStorage.getItem('currentUser'));
+            if (!userData || userData.role !== 'director') {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            updateUserInterface(userData);
+            generateDashboard();
+            generateReportsHistory();
+        });
+
+        function updateUserInterface(userData) {
+            document.getElementById('userName').textContent = userData.name;
+            document.getElementById('userRole').textContent = 'Директор';
+            document.getElementById('userAvatar').textContent = getUserInitials(userData.name);
+        }
+
+        function generateDashboard() {
+            const dashboardGrid = document.getElementById('dashboardGrid');
+            const stats = DIRECTOR_CONFIG.dashboardStats;
+            
+            dashboardGrid.innerHTML = '';
+            stats.forEach(stat => {
+                const statCard = document.createElement('div');
+                statCard.className = `stat-card ${stat.type}`;
+                statCard.innerHTML = `
+                    <div class="stat-header">
+                        <div class="stat-title">${stat.title}</div>
+                        <div class="stat-icon"><i class="${stat.icon}"></i></div>
+                    </div>
+                    <div class="stat-value">${stat.value}</div>
+                `;
+                dashboardGrid.appendChild(statCard);
+            });
+            
+            generateRecentActivity();
+        }
+
+        function generateRecentActivity() {
+            const table = document.getElementById('recentActivityTable');
+            const activities = [
+                { date: '24.10.2024', event: 'Проведено совещание', status: 'success', action: 'Совещание' },
+                { date: '23.10.2024', event: 'Ожидает подписания документ', status: 'warning', action: 'Документ' },
+                { date: '22.10.2024', event: 'Утвержден годовой план', status: 'success', action: 'План' },
+                { date: '21.10.2024', event: 'Получен отчет от методиста', status: 'success', action: 'Отчет' }
+            ];
+            
+            let tableHTML = `
+                <div class="table-header">
+                    <div>Дата</div>
+                    <div>Событие</div>
+                    <div>Статус</div>
+                    <div>Действия</div>
+                </div>
+                <div class="table-content">
+            `;
+            
+            activities.forEach(activity => {
+                const statusClass = `badge-${activity.status}`;
+                tableHTML += `
+                    <div class="table-row">
+                        <div>${activity.date}</div>
+                        <div>${activity.event}</div>
+                        <div><span class="badge ${statusClass}">${getStatusText(activity.status)}</span></div>
+                        <div><button class="btn btn-sm" onclick="viewDetails('${activity.action}')">Просмотр</button></div>
+                    </div>
+                `;
+            });
+            
+            tableHTML += '</div>';
+            table.innerHTML = tableHTML;
+        }
+
+        function generateReportsHistory() {
+            const reportsHistoryContent = document.getElementById('reportsHistoryContent');
+            let html = '';
+            
+            reportsHistory.forEach(report => {
+                html += `
+                    <div class="table-row">
+                        <div>
+                            <div style="font-weight: 500;">${report.name}</div>
+                            <div style="font-size: 12px; color: var(--text-light);">${report.size}</div>
+                        </div>
+                        <div>${report.date}</div>
+                        <div>${report.period}</div>
+                        <div><span class="badge badge-info">${report.format}</span></div>
+                        <div>
+                            <div class="action-buttons">
+                                <button class="btn btn-sm" onclick="viewReport('${report.id}')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn btn-sm" onclick="downloadReport('${report.id}')">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                                <button class="btn btn-sm" onclick="shareReport('${report.id}')">
+                                    <i class="fas fa-share"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            reportsHistoryContent.innerHTML = html;
+        }
+
+        // Функции для отчетов
+        function generateTeachersEvaluationReport() {
+            showNotification('info', 'Генерация отчета', 'Отчет по оценочным листам педагогов формируется...');
+            setTimeout(() => {
+                addToReportsHistory('Отчет по оценочным листам педагогов');
+                showNotification('success', 'Отчет сгенерирован', 'Отчет готов к скачиванию');
+            }, 2000);
+        }
+
+        function generateStudentsCountReport() {
+            showNotification('info', 'Генерация отчета', 'Статистика контингента обучающихся формируется...');
+            setTimeout(() => {
+                addToReportsHistory('Статистика контингента обучающихся');
+                showNotification('success', 'Отчет сгенерирован', 'Отчет готов к скачиванию');
+            }, 2000);
+        }
+
+        function generatePerformanceReport() {
+            showNotification('info', 'Генерация отчета', 'Отчет по успеваемости формируется...');
+            setTimeout(() => {
+                addToReportsHistory('Отчет по успеваемости учеников');
+                showNotification('success', 'Отчет сгенерирован', 'Отчет готов к скачиванию');
+            }, 2000);
+        }
+
+        function generateFinancialReport() {
+            showNotification('info', 'Генерация отчета', 'Финансовый отчет формируется...');
+            setTimeout(() => {
+                addToReportsHistory('Финансовый отчет');
+                showNotification('success', 'Отчет сгенерирован', 'Отчет готов к скачиванию');
+            }, 2000);
+        }
+
+        function generateStaffReport() {
+            showNotification('info', 'Генерация отчета', 'Отчет по кадровому составу формируется...');
+            setTimeout(() => {
+                addToReportsHistory('Отчет по кадровому составу');
+                showNotification('success', 'Отчет сгенерирован', 'Отчет готов к скачиванию');
+            }, 2000);
+        }
+
+        function generateAnnualReport() {
+            showNotification('info', 'Генерация отчета', 'Годовой отчет формируется...');
+            setTimeout(() => {
+                addToReportsHistory('Годовой отчет');
+                showNotification('success', 'Отчет сгенерирован', 'Отчет готов к скачиванию');
+            }, 3000);
+        }
+
+        function previewTeachersReport() {
+            showNotification('info', 'Предпросмотр', 'Открывается предпросмотр отчета...');
+        }
+
+        function previewStudentsReport() {
+            showNotification('info', 'Предпросмотр', 'Открывается предпросмотр отчета...');
+        }
+
+        function previewPerformanceReport() {
+            showNotification('info', 'Предпросмотр', 'Открывается предпросмотр отчета...');
+        }
+
+        function previewFinancialReport() {
+            showNotification('info', 'Предпросмотр', 'Открывается предпросмотр отчета...');
+        }
+
+        function previewStaffReport() {
+            showNotification('info', 'Предпросмотр', 'Открывается предпросмотр отчета...');
+        }
+
+        function previewAnnualReport() {
+            showNotification('info', 'Предпросмотр', 'Открывается предпросмотр отчета...');
+        }
+
+        function addToReportsHistory(reportName) {
+            const format = document.getElementById('reportFormat').value;
+            const periodSelect = document.getElementById('reportPeriod');
+            const periodText = periodSelect.options[periodSelect.selectedIndex].text;
+            const formatText = format === 'pdf' ? 'PDF' : format === 'excel' ? 'Excel' : 'Word';
+            
+            const newReport = {
+                id: Date.now().toString(),
+                name: reportName,
+                date: new Date().toLocaleDateString('ru-RU'),
+                period: periodText,
+                format: formatText,
+                size: `${(Math.random() * 3 + 1).toFixed(1)} MB`
+            };
+            
+            reportsHistory.unshift(newReport);
+            if (reportsHistory.length > 10) {
+                reportsHistory.pop();
+            }
+            
+            generateReportsHistory();
+        }
+
+        function viewReport(reportId) {
+            const report = reportsHistory.find(r => r.id === reportId);
+            if (report) {
+                showNotification('info', 'Просмотр отчета', `Открывается: ${report.name}`);
+            }
+        }
+
+        function downloadReport(reportId) {
+            const report = reportsHistory.find(r => r.id === reportId);
+            if (report) {
+                showNotification('success', 'Скачивание', `Отчет "${report.name}" скачивается...`);
+            }
+        }
+
+        function shareReport(reportId) {
+            const report = reportsHistory.find(r => r.id === reportId);
+            if (report) {
+                showNotification('info', 'Отправка отчета', `Отчет "${report.name}" отправляется...`);
+            }
+        }
+
+        function toggleCustomPeriod() {
+            const periodSelect = document.getElementById('reportPeriod');
+            const customPeriodDiv = document.getElementById('customPeriod');
+            
+            if (periodSelect.value === 'custom') {
+                customPeriodDiv.classList.remove('hidden');
+            } else {
+                customPeriodDiv.classList.add('hidden');
+            }
+        }
+
+        // Основные функции
+        function showModule(moduleName) {
+            document.querySelectorAll('.module').forEach(module => module.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            const targetModule = document.getElementById(moduleName);
+            if (targetModule) {
+                targetModule.classList.add('active');
+                const activeNav = document.querySelector(`[onclick="showModule('${moduleName}')"]`);
+                if (activeNav) activeNav.classList.add('active');
+                updatePageTitle(moduleName);
+            }
+        }
+
+        function updatePageTitle(moduleName) {
+            const titles = {
+                'dashboard': 'Панель управления',
+                'reports': 'Отчетность'
+            };
+            document.getElementById('pageTitle').textContent = titles[moduleName] || moduleName;
+        }
+
+        function showNotifications() {
+            alert('🔔 У вас 7 новых уведомлений:\n\n• Требуется утверждение годового плана\n• Новый отчет от методиста\n• Запланировано совещание с педагогами\n• Поступили новые документы\n• Напоминание о проверке оценочных листов\n• Обновление нормативной базы\n• Вопрос от родительского комитета');
+        }
+
+        function logout() {
+            if (confirm('Выйти из системы?')) {
+                localStorage.removeItem('currentUser');
+                window.location.href = 'index.html';
+            }
+        }
+
+        function viewDetails(item) {
+            alert(`📋 Просмотр деталей: ${item}`);
+        }
+
+        // Вспомогательные функции
+        function showNotification(type, title, message) {
+            const notification = document.getElementById('notification');
+            const icon = notification.querySelector('.notification-icon');
+            const titleEl = notification.querySelector('.notification-title');
+            const messageEl = notification.querySelector('.notification-message');
+            
+            notification.className = `notification ${type}`;
+            icon.className = `notification-icon fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}`;
+            titleEl.textContent = title;
+            messageEl.textContent = message;
+            
+            notification.classList.remove('hidden');
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => notification.classList.add('hidden'), 300);
+            }, 5000);
+        }
+
+        function getUserInitials(name) {
+            return name.split(' ').map(n => n[0]).join('').toUpperCase();
+        }
+
+        function getStatusText(status) {
+            const statuses = {
+                'success': 'Завершено',
+                'warning': 'Ожидает',
+                'danger': 'Ошибка'
+            };
+            return statuses[status] || status;
+        }
+
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            // Устанавливаем текущую дату в календарь
+            const today = new Date().toISOString().split('T')[0];
+            if (document.getElementById('startDate')) {
+                document.getElementById('startDate').value = today;
+            }
+            if (document.getElementById('endDate')) {
+                document.getElementById('endDate').value = today;
+            }
+        });
+    </script>
+</body>
+</html>

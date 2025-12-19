@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кванториум - Администратор</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <div class="logo-icon"><i class="fas fa-atom"></i></div>
+                <div class="logo-text">Кванториум</div>
+            </div>
+        </div>
+
+        <div class="nav-section" id="navSection">
+            <div class="nav-item active" onclick="showModule('dashboard')">
+                <div class="nav-icon"><i class="fas fa-tachometer-alt"></i></div>
+                <div>Панель управления</div>
+            </div>
+            <div class="nav-item" onclick="showModule('users')">
+                <div class="nav-icon"><i class="fas fa-users"></i></div>
+                <div>Управление пользователями</div>
+            </div>
+        </div>
+
+        <div class="user-section">
+            <div class="user-profile">
+                <div class="user-avatar" id="userAvatar">КА</div>
+                <div class="user-info">
+                    <div class="user-name" id="userName">Кузнецов А.Д.</div>
+                    <div class="user-role" id="userRole">Администратор</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <header class="header">
+            <h1 class="page-title" id="pageTitle">Панель управления</h1>
+            <div class="header-actions">
+                <button class="btn" onclick="showNotifications()">
+                    <i class="fas fa-bell"></i> Уведомления
+                </button>
+                <button class="btn btn-primary" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Выйти
+                </button>
+            </div>
+        </header>
+
+        <main class="content">
+            <!-- Дашборд -->
+            <div id="dashboard" class="module active">
+                <div class="dashboard-grid" id="dashboardGrid"></div>
+                <div class="table" id="recentActivityTable"></div>
+            </div>
+
+            <!-- Управление пользователями -->
+            <div id="users" class="module">
+                <div class="form-container">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                        <div>
+                            <h3>Управление пользователями</h3>
+                            <p style="color: var(--text-light); font-size: 14px;">Создание и управление учетными записями</p>
+                        </div>
+                        <button class="btn btn-primary" onclick="showUserForm()">
+                            <i class="fas fa-plus"></i> Создать пользователя
+                        </button>
+                    </div>
+
+                    <div id="userForm" class="user-form hidden">
+                        <h4><i class="fas fa-user-plus"></i> Создание нового пользователя</h4>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Имя и фамилия *</label>
+                                <input type="text" class="form-control" id="newUserName" placeholder="Иван Иванов" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Электронная почта *</label>
+                                <input type="email" class="form-control" id="newUserEmail" placeholder="user@kvantorium.ru" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Роль *</label>
+                                <select class="form-control" id="newUserRole" required>
+                                    <option value="">Выберите роль</option>
+                                    <option value="pedagog">Педагог</option>
+                                    <option value="metodist">Методист</option>
+                                    <option value="director">Директор</option>
+                                    <option value="admin">Администратор</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Пароль</label>
+                                <div style="display: flex; gap: 8px;">
+                                    <input type="text" class="form-control" id="newUserPassword" placeholder="Сгенерировать автоматически">
+                                    <button type="button" class="btn" onclick="generateUserPassword()">
+                                        <i class="fas fa-sync-alt"></i>
+                                    </button>
+                                </div>
+                                <small style="color: var(--text-light); font-size: 12px;">Оставьте пустым для автоматической генерации</small>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Отдел/Направление</label>
+                            <input type="text" class="form-control" id="newUserDepartment" placeholder="Робототехника">
+                        </div>
+
+                        <div class="form-actions">
+                            <button class="btn btn-primary" onclick="createUser()">
+                                <i class="fas fa-save"></i> Создать пользователя
+                            </button>
+                            <button class="btn" onclick="hideUserForm()">
+                                <i class="fas fa-times"></i> Отмена
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table">
+                        <div class="table-header">
+                            <div>Пользователь</div>
+                            <div>Роль</div>
+                            <div>Отдел</div>
+                            <div>Статус</div>
+                            <div>Действия</div>
+                        </div>
+                        <div class="table-content" id="usersTable"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="notification" class="notification hidden">
+        <div class="notification-icon"></div>
+        <div class="notification-content">
+            <div class="notification-title" style="font-weight: 600; font-size: 14px;"></div>
+            <div class="notification-message" style="font-size: 13px; color: var(--text-light);"></div>
+        </div>
+    </div>
+
+    <script>
+        // Конфигурация администратора
+        const ADMIN_CONFIG = {
+            modules: ['dashboard', 'users'],
+            navItems: [
+                { id: 'dashboard', icon: 'fas fa-tachometer-alt', text: 'Панель управления' },
+                { id: 'users', icon: 'fas fa-users', text: 'Управление пользователями' }
+            ],
+            dashboardStats: [
+                { title: 'Всего пользователей', value: '0', icon: 'fas fa-users', type: 'primary' },
+                { title: 'Педагоги', value: '0', icon: 'fas fa-chalkboard-teacher', type: 'success' },
+                { title: 'Методисты', value: '0', icon: 'fas fa-tasks', type: 'warning' },
+                { title: 'Активные сессии', value: '0', icon: 'fas fa-user-check', type: 'info' }
+            ]
+        };
+
+        // Загрузка приложения
+        document.addEventListener('DOMContentLoaded', function() {
+            const userData = JSON.parse(localStorage.getItem('currentUser'));
+            if (!userData || userData.role !== 'admin') {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            updateUserInterface(userData);
+            generateDashboard();
+            generateUsersList();
+        });
+
+        function updateUserInterface(userData) {
+            document.getElementById('userName').textContent = userData.name;
+            document.getElementById('userRole').textContent = 'Администратор';
+            document.getElementById('userAvatar').textContent = getUserInitials(userData.name);
+        }
+
+        function generateDashboard() {
+            const dashboardGrid = document.getElementById('dashboardGrid');
+            const users = getUsers();
+            
+            const stats = [
+                { 
+                    title: 'Всего пользователей', 
+                    value: users.length.toString(), 
+                    icon: 'fas fa-users', 
+                    type: 'primary' 
+                },
+                { 
+                    title: 'Педагоги', 
+                    value: users.filter(u => u.role === 'pedagog').length.toString(), 
+                    icon: 'fas fa-chalkboard-teacher', 
+                    type: 'success' 
+                },
+                { 
+                    title: 'Методисты', 
+                    value: users.filter(u => u.role === 'metodist').length.toString(), 
+                    icon: 'fas fa-tasks', 
+                    type: 'warning' 
+                },
+                { 
+                    title: 'Администраторы', 
+                    value: users.filter(u => u.role === 'admin').length.toString(), 
+                    icon: 'fas fa-cogs', 
+                    type: 'info' 
+                }
+            ];
+            
+            dashboardGrid.innerHTML = '';
+            stats.forEach(stat => {
+                const statCard = document.createElement('div');
+                statCard.className = `stat-card ${stat.type}`;
+                statCard.innerHTML = `
+                    <div class="stat-header">
+                        <div class="stat-title">${stat.title}</div>
+                        <div class="stat-icon"><i class="${stat.icon}"></i></div>
+                    </div>
+                    <div class="stat-value">${stat.value}</div>
+                `;
+                dashboardGrid.appendChild(statCard);
+            });
+            
+            generateRecentActivity();
+        }
+
+        function generateRecentActivity() {
+            const table = document.getElementById('recentActivityTable');
+            const activities = [
+                { date: new Date().toLocaleDateString('ru-RU'), event: 'Управление пользователями системы', status: 'success', action: 'Пользователи' },
+                { date: '24.10.2024', event: 'Обновлена система безопасности', status: 'success', action: 'Система' },
+                { date: '23.10.2024', event: 'Требуется обновление ПО', status: 'warning', action: 'Обновление' }
+            ];
+            
+            let tableHTML = `
+                <div class="table-header">
+                    <div>Дата</div>
+                    <div>Событие</div>
+                    <div>Статус</div>
+                    <div>Действия</div>
+                </div>
+                <div class="table-content">
+            `;
+            
+            activities.forEach(activity => {
+                const statusClass = `badge-${activity.status}`;
+                tableHTML += `
+                    <div class="table-row">
+                        <div>${activity.date}</div>
+                        <div>${activity.event}</div>
+                        <div><span class="badge ${statusClass}">${getStatusText(activity.status)}</span></div>
+                        <div><button class="btn btn-sm" onclick="viewDetails('${activity.action}')">Просмотр</button></div>
+                    </div>
+                `;
+            });
+            
+            tableHTML += '</div>';
+            table.innerHTML = tableHTML;
+        }
+
+        // Функции управления пользователями
+        function getUsers() {
+            const users = localStorage.getItem('kvantorium_users');
+            return users ? JSON.parse(users) : [];
+        }
+
+        function saveUsers(users) {
+            localStorage.setItem('kvantorium_users', JSON.stringify(users));
+        }
+
+        function generateUsersList() {
+            const usersTable = document.getElementById('usersTable');
+            const users = getUsers();
+            let usersHTML = '';
+            
+            if (users.length === 0) {
+                usersHTML = `<div class="table-row" style="text-align: center; padding: 40px;"><div style="grid-column: 1 / -1; color: var(--text-light);"><i class="fas fa-users" style="font-size: 48px; margin-bottom: 16px; display: block; opacity: 0.5;"></i><div>Пользователи не найдены</div></div></div>`;
+            } else {
+                users.forEach(user => {
+                    usersHTML += `
+                        <div class="table-row">
+                            <div><div style="font-weight: 500;">${user.name}</div><div style="font-size: 12px; color: var(--text-light);">${user.email}</div></div>
+                            <div><span class="badge badge-info">${getRoleName(user.role)}</span></div>
+                            <div>${user.department}</div>
+                            <div><span class="badge badge-success">Активен</span></div>
+                            <div>
+                                <div class="action-buttons">
+                                    <button class="btn btn-sm" onclick="editUser('${user.id}')"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-sm" onclick="resetPassword('${user.id}')"><i class="fas fa-key"></i></button>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteUserPrompt('${user.id}', '${user.name}')"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            
+            usersTable.innerHTML = usersHTML;
+        }
+
+        function showUserForm() {
+            document.getElementById('userForm').classList.remove('hidden');
+        }
+
+        function hideUserForm() {
+            document.getElementById('userForm').classList.add('hidden');
+            resetUserForm();
+        }
+
+        function resetUserForm() {
+            document.getElementById('newUserName').value = '';
+            document.getElementById('newUserEmail').value = '';
+            document.getElementById('newUserRole').value = '';
+            document.getElementById('newUserPassword').value = '';
+            document.getElementById('newUserDepartment').value = '';
+            const submitBtn = document.querySelector('#userForm .btn-primary');
+            submitBtn.innerHTML = '<i class="fas fa-save"></i> Создать пользователя';
+            submitBtn.setAttribute('onclick', 'createUser()');
+        }
+
+        function generateUserPassword() {
+            document.getElementById('newUserPassword').value = generatePassword();
+        }
+
+        function createUser() {
+            const name = document.getElementById('newUserName').value.trim();
+            const email = document.getElementById('newUserEmail').value.trim();
+            const role = document.getElementById('newUserRole').value;
+            let password = document.getElementById('newUserPassword').value.trim();
+            const department = document.getElementById('newUserDepartment').value.trim();
+            
+            if (!name || !email || !role) {
+                showNotification('error', 'Ошибка', 'Заполните обязательные поля');
+                return;
+            }
+            
+            if (!validateEmail(email)) {
+                showNotification('error', 'Ошибка', 'Некорректный email');
+                return;
+            }
+            
+            const existingUsers = getUsers();
+            if (existingUsers.find(user => user.email === email)) {
+                showNotification('error', 'Ошибка', 'Пользователь с таким email уже существует');
+                return;
+            }
+            
+            if (!password) password = generatePassword();
+            
+            const users = getUsers();
+            const newUser = {
+                id: Date.now().toString(),
+                name, email, password, role,
+                department: department || 'Не указан',
+                status: 'active',
+                createdAt: new Date().toISOString()
+            };
+            users.push(newUser);
+            saveUsers(users);
+            
+            showNotification('success', 'Успех', `Пользователь ${name} создан! Пароль: ${password}`);
+            hideUserForm();
+            generateUsersList();
+            generateDashboard();
+        }
+
+        function editUser(userId) {
+            const users = getUsers();
+            const user = users.find(u => u.id === userId);
+            if (user) {
+                document.getElementById('newUserName').value = user.name;
+                document.getElementById('newUserEmail').value = user.email;
+                document.getElementById('newUserRole').value = user.role;
+                document.getElementById('newUserDepartment').value = user.department;
+                showUserForm();
+                const submitBtn = document.querySelector('#userForm .btn-primary');
+                submitBtn.innerHTML = '<i class="fas fa-save"></i> Сохранить изменения';
+                submitBtn.setAttribute('onclick', `updateExistingUser('${userId}')`);
+                showNotification('info', 'Редактирование', `Редактирование пользователя: ${user.name}`);
+            }
+        }
+
+        function updateExistingUser(userId) {
+            const name = document.getElementById('newUserName').value.trim();
+            const email = document.getElementById('newUserEmail').value.trim();
+            const role = document.getElementById('newUserRole').value;
+            const department = document.getElementById('newUserDepartment').value.trim();
+            
+            if (!name || !email || !role) {
+                showNotification('error', 'Ошибка', 'Заполните обязательные поля');
+                return;
+            }
+            
+            const users = getUsers();
+            const index = users.findIndex(user => user.id === userId);
+            if (index !== -1) {
+                users[index] = { ...users[index], name, email, role, department: department || 'Не указан' };
+                saveUsers(users);
+                showNotification('success', 'Успех', `Данные пользователя ${name} обновлены`);
+                hideUserForm();
+                generateUsersList();
+            }
+        }
+
+        function resetPassword(userId) {
+            const users = getUsers();
+            const user = users.find(u => u.id === userId);
+            if (user) {
+                const newPassword = generatePassword();
+                const index = users.findIndex(u => u.id === userId);
+                users[index].password = newPassword;
+                saveUsers(users);
+                showNotification('success', 'Пароль сброшен', `Новый пароль для ${user.name}: ${newPassword}`);
+            }
+        }
+
+        function deleteUserPrompt(userId, userName) {
+            if (confirm(`Удалить пользователя "${userName}"?`)) {
+                const users = getUsers().filter(user => user.id !== userId);
+                saveUsers(users);
+                showNotification('success', 'Удалено', `Пользователь "${userName}" удален`);
+                generateUsersList();
+                generateDashboard();
+            }
+        }
+
+        // Основные функции
+        function showModule(moduleName) {
+            document.querySelectorAll('.module').forEach(module => module.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            const targetModule = document.getElementById(moduleName);
+            if (targetModule) {
+                targetModule.classList.add('active');
+                const activeNav = document.querySelector(`[onclick="showModule('${moduleName}')"]`);
+                if (activeNav) activeNav.classList.add('active');
+                updatePageTitle(moduleName);
+            }
+        }
+
+        function updatePageTitle(moduleName) {
+            const titles = {
+                'dashboard': 'Панель управления',
+                'users': 'Управление пользователями'
+            };
+            document.getElementById('pageTitle').textContent = titles[moduleName] || moduleName;
+        }
+
+        function showNotifications() {
+            alert('🔔 У вас 3 новых уведомления:\n\n• Создан новый пользователь\n• Обновлена система безопасности\n• Требуется обновление ПО');
+        }
+
+        function logout() {
+            if (confirm('Выйти из системы?')) {
+                localStorage.removeItem('currentUser');
+                window.location.href = 'index.html';
+            }
+        }
+
+        function viewDetails(item) {
+            alert(`📋 Просмотр деталей: ${item}`);
+        }
+
+        function showNotification(type, title, message) {
+            const notification = document.getElementById('notification');
+            const icon = notification.querySelector('.notification-icon');
+            const titleEl = notification.querySelector('.notification-title');
+            const messageEl = notification.querySelector('.notification-message');
+            
+            notification.className = `notification ${type}`;
+            icon.className = `notification-icon fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}`;
+            titleEl.textContent = title;
+            messageEl.textContent = message;
+            
+            notification.classList.remove('hidden');
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => notification.classList.add('hidden'), 300);
+            }, 5000);
+        }
+
+        function generatePassword() {
+            const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*';
+            let password = '';
+            for (let i = 0; i < 10; i++) {
+                password += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return password;
+        }
+
+        function validateEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
+        function getRoleName(role) {
+            const roles = {
+                'pedagog': 'Педагог',
+                'metodist': 'Методист',
+                'director': 'Директор',
+                'admin': 'Администратор'
+            };
+            return roles[role] || role;
+        }
+
+        function getUserInitials(name) {
+            return name.split(' ').map(n => n[0]).join('').toUpperCase();
+        }
+
+        function getStatusText(status) {
+            const statuses = {
+                'success': 'Завершено',
+                'warning': 'Ожидает',
+                'danger': 'Ошибка'
+            };
+            return statuses[status] || status;
+        }
+    </script>
+</body>
+</html>

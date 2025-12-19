@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кванториум - Методист</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <div class="logo-icon"><i class="fas fa-atom"></i></div>
+                <div class="logo-text">Кванториум</div>
+            </div>
+        </div>
+
+        <div class="nav-section" id="navSection">
+            <div class="nav-item active" onclick="showModule('dashboard')">
+                <div class="nav-icon"><i class="fas fa-tachometer-alt"></i></div>
+                <div>Панель управления</div>
+            </div>
+            <div class="nav-item" onclick="showModule('evaluation')">
+                <div class="nav-icon"><i class="fas fa-clipboard-check"></i></div>
+                <div>Оценочный коэффициент</div>
+            </div>
+            <div class="nav-item" onclick="showModule('schedule')">
+                <div class="nav-icon"><i class="fas fa-calendar"></i></div>
+                <div>Расписание</div>
+            </div>
+        </div>
+
+        <div class="user-section">
+            <div class="user-profile">
+                <div class="user-avatar" id="userAvatar">ПИ</div>
+                <div class="user-info">
+                    <div class="user-name" id="userName">Петров И.С.</div>
+                    <div class="user-role" id="userRole">Методист</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <header class="header">
+            <h1 class="page-title" id="pageTitle">Панель управления</h1>
+            <div class="header-actions">
+                <button class="btn" onclick="showNotifications()">
+                    <i class="fas fa-bell"></i> Уведомления
+                </button>
+                <button class="btn btn-primary" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Выйти
+                </button>
+            </div>
+        </header>
+
+        <main class="content">
+            <!-- Дашборд -->
+            <div id="dashboard" class="module active">
+                <div class="dashboard-grid" id="dashboardGrid"></div>
+                <div class="table" id="recentActivityTable"></div>
+            </div>
+
+            <!-- Оценочный коэффициент для методиста -->
+            <div id="evaluation" class="module">
+                <div class="form-container">
+                    <div class="evaluation-header">
+                        <h3><i class="fas fa-clipboard-check"></i> Проверка оценочных листов педагогов</h3>
+                        <p style="color: var(--text-light); margin-bottom: 24px;">Верификация и утверждение педагогических достижений</p>
+                    </div>
+
+                    <!-- Фильтры и поиск -->
+                    <div class="evaluation-filters">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Поиск педагога</label>
+                                <input type="text" class="form-control" id="teacherSearch" placeholder="Введите ФИО педагога" onkeyup="filterTeachers()">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Статус проверки</label>
+                                <select class="form-control" id="statusFilter" onchange="filterTeachers()">
+                                    <option value="all">Все статусы</option>
+                                    <option value="pending">Ожидает проверки</option>
+                                    <option value="approved">Утверждено</option>
+                                    <option value="rejected">Отклонено</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Период</label>
+                                <select class="form-control" id="periodFilter" onchange="filterTeachers()">
+                                    <option value="current">Текущий месяц</option>
+                                    <option value="last">Прошлый месяц</option>
+                                    <option value="quarter">Квартал</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Список педагогов -->
+                    <div class="teachers-list">
+                        <div class="table">
+                            <div class="table-header">
+                                <div>Педагог</div>
+                                <div>Направление</div>
+                                <div>Сохранность</div>
+                                <div>Мероприятия</div>
+                                <div>Олимпиады</div>
+                                <div>Статус</div>
+                                <div>Действия</div>
+                            </div>
+                            <div class="table-content" id="teachersListContent">
+                                <!-- Список педагогов будет генерироваться динамически -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Детальный просмотр оценочного листа -->
+                    <div id="teacherEvaluationDetail" class="evaluation-detail hidden">
+                        <div class="detail-header">
+                            <button class="btn" onclick="hideTeacherDetail()">
+                                <i class="fas fa-arrow-left"></i> Назад к списку
+                            </button>
+                            <h4 id="detailTeacherName">Оценочный лист педагога</h4>
+                            <div class="detail-actions">
+                                <button class="btn btn-success" onclick="approveEvaluation()">
+                                    <i class="fas fa-check"></i> Утвердить
+                                </button>
+                                <button class="btn btn-danger" onclick="rejectEvaluation()">
+                                    <i class="fas fa-times"></i> Отклонить
+                                </button>
+                                <button class="btn btn-primary" onclick="saveEvaluationReview()">
+                                    <i class="fas fa-save"></i> Сохранить
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="evaluation-sections">
+                            <!-- Сохранность контингента -->
+                            <div class="evaluation-section">
+                                <div class="section-header">
+                                    <h5>1. Сохранность контингента обучающихся</h5>
+                                    <div class="section-status">
+                                        <label class="checkbox-container">
+                                            <input type="checkbox" id="preservationApproved" onchange="updateSectionStatus('preservation')">
+                                            <span class="checkmark"></span>
+                                            Засчитано
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="section-content">
+                                    <div class="verification-item">
+                                        <div class="verification-info">
+                                            <span class="verification-label">Общая сохранность:</span>
+                                            <span class="verification-value">96.2%</span>
+                                        </div>
+                                        <div class="verification-actions">
+                                            <label class="verification-check">
+                                                <input type="radio" name="preservation_verify" value="approved" checked>
+                                                <span class="check-btn success">✓</span>
+                                            </label>
+                                            <label class="verification-check">
+                                                <input type="radio" name="preservation_verify" value="rejected">
+                                                <span class="check-btn danger">✗</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="groups-review">
+                                        <h6>Группы обучающихся:</h6>
+                                        <div class="groups-list">
+                                            <div class="group-item">
+                                                <span>Группа Р11.1 - 15/15 учеников</span>
+                                                <span class="status-badge success">100%</span>
+                                            </div>
+                                            <div class="group-item">
+                                                <span>Группа Р12.2 - 14/15 учеников</span>
+                                                <span class="status-badge warning">93%</span>
+                                            </div>
+                                            <div class="group-item">
+                                                <span>Группа Р15.3 - 13/14 учеников</span>
+                                                <span class="status-badge warning">92%</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="verification-comment">
+                                        <label class="form-label">Комментарий методиста</label>
+                                        <textarea class="form-control" id="preservationComment" placeholder="Введите комментарий по сохранности контингента..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Участие в мероприятиях -->
+                            <div class="evaluation-section">
+                                <div class="section-header">
+                                    <h5>2. Участие обучающихся в мероприятиях</h5>
+                                    <div class="section-status">
+                                        <label class="checkbox-container">
+                                            <input type="checkbox" id="eventsApproved" onchange="updateSectionStatus('events')">
+                                            <span class="checkmark"></span>
+                                            Засчитано
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="section-content">
+                                    <div class="events-review">
+                                        <div class="event-item">
+                                            <div class="event-info">
+                                                <strong>Городская олимпиада по робототехнике</strong>
+                                                <span>15.10.2024 - 8 участников</span>
+                                            </div>
+                                            <div class="event-verification">
+                                                <label class="verification-check">
+                                                    <input type="radio" name="event_1_verify" value="approved" checked>
+                                                    <span class="check-btn success">✓</span>
+                                                </label>
+                                                <label class="verification-check">
+                                                    <input type="radio" name="event_2_verify" value="rejected">
+                                                    <span class="check-btn danger">✗</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="event-item">
+                                            <div class="event-info">
+                                                <strong>Научно-техническая конференция</strong>
+                                                <span>22.10.2024 - 5 участников</span>
+                                            </div>
+                                            <div class="event-verification">
+                                                <label class="verification-check">
+                                                    <input type="radio" name="event_2_verify" value="approved">
+                                                    <span class="check-btn success">✓</span>
+                                                </label>
+                                                <label class="verification-check">
+                                                    <input type="radio" name="event_2_verify" value="rejected">
+                                                    <span class="check-btn danger">✗</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="verification-comment">
+                                        <label class="form-label">Комментарий методиста</label>
+                                        <textarea class="form-control" id="eventsComment" placeholder="Введите комментарий по мероприятиям..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Успешность в олимпиадах -->
+                            <div class="evaluation-section">
+                                <div class="section-header">
+                                    <h5>3. Успешность участия в олимпиадах</h5>
+                                    <div class="section-status">
+                                        <label class="checkbox-container">
+                                            <input type="checkbox" id="olympiadsApproved" onchange="updateSectionStatus('olympiads')">
+                                            <span class="checkmark"></span>
+                                            Засчитано
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="section-content">
+                                    <div class="olympiads-review">
+                                        <div class="olympiad-item">
+                                            <div class="olympiad-info">
+                                                <strong>Всероссийская олимпиада по программированию</strong>
+                                                <span>Региональный уровень - 2 место (Иванов А.)</span>
+                                            </div>
+                                            <div class="olympiad-verification">
+                                                <label class="verification-check">
+                                                    <input type="radio" name="olympiad_1_verify" value="approved" checked>
+                                                    <span class="check-btn success">✓</span>
+                                                </label>
+                                                <label class="verification-check">
+                                                    <input type="radio" name="olympiad_1_verify" value="rejected">
+                                                    <span class="check-btn danger">✗</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="olympiad-item">
+                                            <div class="olympiad-info">
+                                                <strong>Олимпиада по робототехнике</strong>
+                                                <span>Муниципальный уровень - 3 место (Петрова М.)</span>
+                                            </div>
+                                            <div class="olympiad-verification">
+                                                <label class="verification-check">
+                                                    <input type="radio" name="olympiad_2_verify" value="approved">
+                                                    <span class="check-btn success">✓</span>
+                                                </label>
+                                                <label class="verification-check">
+                                                    <input type="radio" name="olympiad_2_verify" value="rejected">
+                                                    <span class="check-btn danger">✗</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="verification-comment">
+                                        <label class="form-label">Комментарий методиста</label>
+                                        <textarea class="form-control" id="olympiadsComment" placeholder="Введите комментарий по олимпиадам..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Участие педагога -->
+                            <div class="evaluation-section">
+                                <div class="section-header">
+                                    <h5>4. Участие педагога в мероприятиях</h5>
+                                    <div class="section-status">
+                                        <label class="checkbox-container">
+                                            <input type="checkbox" id="teacherEventsApproved" onchange="updateSectionStatus('teacherEvents')">
+                                            <span class="checkmark"></span>
+                                            Засчитано
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="section-content">
+                                    <div class="teacher-events-review">
+                                        <div class="teacher-event-item">
+                                            <div class="teacher-event-info">
+                                                <strong>Методический семинар</strong>
+                                                <span>18.10.2024 - Докладчик (Региональный уровень)</span>
+                                            </div>
+                                            <div class="teacher-event-verification">
+                                                <label class="verification-check">
+                                                    <input type="radio" name="teacher_event_1_verify" value="approved" checked>
+                                                    <span class="check-btn success">✓</span>
+                                                </label>
+                                                <label class="verification-check">
+                                                    <input type="radio" name="teacher_event_1_verify" value="rejected">
+                                                    <span class="check-btn danger">✗</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="verification-comment">
+                                        <label class="form-label">Комментарий методиста</label>
+                                        <textarea class="form-control" id="teacherEventsComment" placeholder="Введите комментарий по участию педагога..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Публикации -->
+                            <div class="evaluation-section">
+                                <div class="section-header">
+                                    <h5>5. Публикации и новости</h5>
+                                    <div class="section-status">
+                                        <label class="checkbox-container">
+                                            <input type="checkbox" id="publicationsApproved" onchange="updateSectionStatus('publications')">
+                                            <span class="checkmark"></span>
+                                            Засчитано
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="section-content">
+                                    <div class="publications-review">
+                                        <div class="publication-item">
+                                            <div class="publication-info">
+                                                <strong>Итоги конкурса робототехники</strong>
+                                                <span>25.10.2024 - Новость на сайте</span>
+                                            </div>
+                                            <div class="publication-verification">
+                                                <label class="verification-check">
+                                                    <input type="radio" name="publication_1_verify" value="approved" checked>
+                                                    <span class="check-btn success">✓</span>
+                                                </label>
+                                                <label class="verification-check">
+                                                    <input type="radio" name="publication_1_verify" value="rejected">
+                                                    <span class="check-btn danger">✗</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="verification-comment">
+                                        <label class="form-label">Комментарий методиста</label>
+                                        <textarea class="form-control" id="publicationsComment" placeholder="Введите комментарий по публикациям..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Итоговый коэффициент -->
+                            <div class="evaluation-section final-coefficient">
+                                <div class="section-header">
+                                    <h5>Итоговый оценочный коэффициент</h5>
+                                    <div class="coefficient-value">
+                                        <span id="finalCoefficient">0%</span>
+                                    </div>
+                                </div>
+                                <div class="section-content">
+                                    <div class="coefficient-breakdown">
+                                        <div class="breakdown-item">
+                                            <span>Сохранность контингента:</span>
+                                            <span id="breakdownPreservation">0%</span>
+                                        </div>
+                                        <div class="breakdown-item">
+                                            <span>Участие в мероприятиях:</span>
+                                            <span id="breakdownEvents">0%</span>
+                                        </div>
+                                        <div class="breakdown-item">
+                                            <span>Успешность в олимпиадах:</span>
+                                            <span id="breakdownOlympiads">0%</span>
+                                        </div>
+                                        <div class="breakdown-item">
+                                            <span>Участие педагога:</span>
+                                            <span id="breakdownTeacher">0%</span>
+                                        </div>
+                                        <div class="breakdown-item">
+                                            <span>Публикации:</span>
+                                            <span id="breakdownPublications">0%</span>
+                                        </div>
+                                    </div>
+                                    <div class="final-comment">
+                                        <label class="form-label">Итоговый комментарий методиста</label>
+                                        <textarea class="form-control" id="finalComment" placeholder="Общий комментарий по оценочному листу..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Расписание для методиста -->
+            <div id="schedule" class="module">
+                <div class="form-container">
+                    <div class="schedule-header">
+                        <h3><i class="fas fa-calendar-alt"></i> Управление расписанием педагогов</h3>
+                        <p style="color: var(--text-light); margin-bottom: 24px;">Создание и просмотр расписания занятий</p>
+                    </div>
+
+                    <!-- Основные кнопки -->
+                    <div class="simple-controls">
+                        <button class="btn btn-primary btn-large" onclick="showCreateForm()">
+                            <i class="fas fa-plus-circle"></i> Добавить занятие для педагога
+                        </button>
+                        <button class="btn btn-large" onclick="showViewForm()">
+                            <i class="fas fa-search"></i> Посмотреть расписание педагога
+                        </button>
+                    </div>
+
+                    <!-- Форма создания расписания -->
+                    <div id="createForm" class="management-section active">
+                        <div class="form-card">
+                            <h4><i class="fas fa-calendar-plus"></i> Добавить новое занятие</h4>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Выберите педагога *</label>
+                                <select class="form-control" id="teacherSelect" required>
+                                    <option value="">-- Выберите педагога --</option>
+                                    <option value="1">Бабкина Екатерина Альбертовна</option>
+                                    <option value="2">Иванов Сергей Петрович</option>
+                                    <option value="3">Петрова Мария Ивановна</option>
+                                    <option value="4">Сидоров Алексей Владимирович</option>
+                                    <option value="5">Кузнецова Ольга Николаевна</option>
+                                </select>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Группа *</label>
+                                    <select class="form-control" id="groupSelect" required>
+                                        <option value="">-- Выберите группу --</option>
+                                        <option value="Р11.1">Р11.1 - Робототехника</option>
+                                        <option value="Р12.2">Р12.2 - Робототехника</option>
+                                        <option value="П15.3">П15.3 - Программирование</option>
+                                        <option value="3Д18.1">3Д18.1 - 3D-моделирование</option>
+                                        <option value="Э20.2">Э20.2 - Электротехника</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Предмет *</label>
+                                    <input type="text" class="form-control" id="subjectName" placeholder="Название предмета" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Дата *</label>
+                                    <input type="date" class="form-control" id="lessonDate" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Аудитория *</label>
+                                    <input type="text" class="form-control" id="classroom" placeholder="Кабинет 201" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Время начала *</label>
+                                    <input type="time" class="form-control" id="startTime" value="09:00" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Время окончания *</label>
+                                    <input type="time" class="form-control" id="endTime" value="10:30" required>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button class="btn btn-primary" onclick="addNewLesson()">
+                                    <i class="fas fa-save"></i> Сохранить занятие
+                                </button>
+                                <button class="btn" onclick="clearForm()">
+                                    <i class="fas fa-times"></i> Очистить форму
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Просмотр расписания по педагогу -->
+                    <div id="viewForm" class="management-section">
+                        <div class="form-card">
+                            <h4><i class="fas fa-search"></i> Просмотр расписания педагога</h4>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Выберите педагога</label>
+                                <select class="form-control" id="viewTeacherSelect" onchange="loadTeacherSchedule()">
+                                    <option value="">-- Выберите педагога --</option>
+                                    <option value="1">Бабкина Екатерина Альбертовна</option>
+                                    <option value="2">Иванов Сергей Петрович</option>
+                                    <option value="3">Петрова Мария Ивановна</option>
+                                    <option value="4">Сидоров Алексей Владимирович</option>
+                                    <option value="5">Кузнецова Ольга Николаевна</option>
+                                </select>
+                            </div>
+
+                            <!-- Расписание выбранного педагога -->
+                            <div id="teacherSchedule" class="teacher-schedule">
+                                <div class="schedule-placeholder">
+                                    <i class="fas fa-calendar-day" style="font-size: 64px; color: var(--text-light); margin-bottom: 16px;"></i>
+                                    <p style="color: var(--text-light);">Выберите педагога для просмотра расписания</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Статистика -->
+                    <div class="quick-stats">
+                        <div class="stat-card primary">
+                            <div class="stat-header">
+                                <div class="stat-title">Всего занятий</div>
+                                <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+                            </div>
+                            <div class="stat-value" id="totalLessonsCount">0</div>
+                        </div>
+                        <div class="stat-card success">
+                            <div class="stat-header">
+                                <div class="stat-title">Активных педагогов</div>
+                                <div class="stat-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+                            </div>
+                            <div class="stat-value" id="activeTeachersCount">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="notification" class="notification hidden">
+        <div class="notification-icon"></div>
+        <div class="notification-content">
+            <div class="notification-title" style="font-weight: 600; font-size: 14px;"></div>
+            <div class="notification-message" style="font-size: 13px; color: var(--text-light);"></div>
+        </div>
+    </div>
+
+    <script>
+        // Конфигурация методиста
+        const METODIST_CONFIG = {
+            modules: ['dashboard', 'evaluation', 'schedule'],
+            navItems: [
+                { id: 'dashboard', icon: 'fas fa-tachometer-alt', text: 'Панель управления' },
+                { id: 'evaluation', icon: 'fas fa-clipboard-check', text: 'Оценочный коэффициент' },
+                { id: 'schedule', icon: 'fas fa-calendar', text: 'Расписание' }
+            ],
+            dashboardStats: [
+                { title: 'Проверено оценочных листов', value: '4', icon: 'fas fa-check-circle', type: 'success' },
+                { title: 'Активные педагоги', value: '8', icon: 'fas fa-chalkboard-teacher', type: 'warning' },
+                { title: 'Мероприятия', value: '12', icon: 'fas fa-calendar-check', type: 'info' },
+                { title: 'Новые проверки', value: '3', icon: 'fas fa-clock', type: 'primary' }
+            ]
+        };
+
+        // Демо-данные для методиста
+        const teachersData = [
+            {
+                id: '1',
+                name: 'Бабкина Екатерина Альбертовна',
+                department: 'Робототехника',
+                preservation: '96.2%',
+                events: '88%',
+                olympiads: '75%',
+                status: 'pending',
+                lastUpdate: '2024-10-25'
+            },
+            {
+                id: '2',
+                name: 'Иванов Сергей Петрович',
+                department: 'Программирование',
+                preservation: '92.1%',
+                events: '91%',
+                olympiads: '84%',
+                status: 'approved',
+                lastUpdate: '2024-10-24'
+            },
+            {
+                id: '3',
+                name: 'Петрова Мария Ивановна',
+                department: '3D-моделирование',
+                preservation: '89.3%',
+                events: '76%',
+                olympiads: '68%',
+                status: 'pending',
+                lastUpdate: '2024-10-23'
+            },
+            {
+                id: '4',
+                name: 'Сидоров Алексей Владимирович',
+                department: 'Электротехника',
+                preservation: '94.5%',
+                events: '82%',
+                olympiads: '91%',
+                status: 'approved',
+                lastUpdate: '2024-10-22'
+            },
+            {
+                id: '5',
+                name: 'Кузнецова Ольга Николаевна',
+                department: 'Биотехнологии',
+                preservation: '97.8%',
+                events: '95%',
+                olympiads: '88%',
+                status: 'rejected',
+                lastUpdate: '2024-10-21'
+            }
+        ];
+
+        // Хранение расписания
+        const SCHEDULE_STORAGE_KEY = 'kvantorium_schedule';
+
+        // Загрузка приложения
+        document.addEventListener('DOMContentLoaded', function() {
+            const userData = JSON.parse(localStorage.getItem('currentUser'));
+            if (!userData || userData.role !== 'metodist') {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            updateUserInterface(userData);
+            generateDashboard();
+            generateTeachersList();
+            initializeScheduleModule();
+        });
+
+        function updateUserInterface(userData) {
+            document.getElementById('userName').textContent = userData.name;
+            document.getElementById('userRole').textContent = 'Методист';
+            document.getElementById('userAvatar').textContent = getUserInitials(userData.name);
+        }
+
+        function generateDashboard() {
+            const dashboardGrid = document.getElementById('dashboardGrid');
+            const stats = METODIST_CONFIG.dashboardStats;
+            
+            dashboardGrid.innerHTML = '';
+            stats.forEach(stat => {
+                const statCard = document.createElement('div');
+                statCard.className = `stat-card ${stat.type}`;
+                statCard.innerHTML = `
+                    <div class="stat-header">
+                        <div class="stat-title">${stat.title}</div>
+                        <div class="stat-icon"><i class="${stat.icon}"></i></div>
+                    </div>
+                    <div class="stat-value">${stat.value}</div>
+                `;
+                dashboardGrid.appendChild(statCard);
+            });
+            
+            generateRecentActivity();
+        }
+
+        function generateRecentActivity() {
+            const table = document.getElementById('recentActivityTable');
+            const activities = [
+                { date: '25.10.2024', event: 'Проверены работы педагогов', status: 'success', action: 'Работы' },
+                { date: '24.10.2024', event: 'Сформирован отчет', status: 'success', action: 'Отчет' },
+                { date: '23.10.2024', event: 'Запланирован методический совет', status: 'warning', action: 'Совет' },
+                { date: '22.10.2024', event: 'Обновлено расписание занятий', status: 'success', action: 'Расписание' }
+            ];
+            
+            let tableHTML = `
+                <div class="table-header">
+                    <div>Дата</div>
+                    <div>Событие</div>
+                    <div>Статус</div>
+                    <div>Действия</div>
+                </div>
+                <div class="table-content">
+            `;
+            
+            activities.forEach(activity => {
+                const statusClass = `badge-${activity.status}`;
+                tableHTML += `
+                    <div class="table-row">
+                        <div>${activity.date}</div>
+                        <div>${activity.event}</div>
+                        <div><span class="badge ${statusClass}">${getStatusText(activity.status)}</span></div>
+                        <div><button class="btn btn-sm" onclick="viewDetails('${activity.action}')">Просмотр</button></div>
+                    </div>
+                `;
+            });
+            
+            tableHTML += '</div>';
+            table.innerHTML = tableHTML;
+        }
+
+        function generateTeachersList() {
+            const teachersListContent = document.getElementById('teachersListContent');
+            let html = '';
+            
+            teachersData.forEach(teacher => {
+                const statusBadge = getStatusBadge(teacher.status);
+                html += `
+                    <div class="table-row teacher-item" data-id="${teacher.id}" data-status="${teacher.status}">
+                        <div>${teacher.name}</div>
+                        <div>${teacher.department}</div>
+                        <div>${teacher.preservation}</div>
+                        <div>${teacher.events}</div>
+                        <div>${teacher.olympiads}</div>
+                        <div>${statusBadge}</div>
+                        <div>
+                            <button class="btn btn-sm btn-primary" onclick="showTeacherDetail('${teacher.id}')">
+                                <i class="fas fa-eye"></i> Просмотр
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            teachersListContent.innerHTML = html;
+        }
+
+        function filterTeachers() {
+            const search = document.getElementById('teacherSearch').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            
+            document.querySelectorAll('.teacher-item').forEach(item => {
+                const name = item.querySelector('div:first-child').textContent.toLowerCase();
+                const status = item.getAttribute('data-status');
+                
+                const matchesSearch = name.includes(search);
+                const matchesStatus = statusFilter === 'all' || status === statusFilter;
+                
+                item.style.display = matchesSearch && matchesStatus ? '' : 'none';
+            });
+        }
+
+        function showTeacherDetail(teacherId) {
+            const teacher = teachersData.find(t => t.id === teacherId);
+            if (teacher) {
+                document.getElementById('detailTeacherName').textContent = `Оценочный лист: ${teacher.name}`;
+                document.getElementById('teachersListContent').parentElement.parentElement.classList.add('hidden');
+                document.getElementById('teacherEvaluationDetail').classList.remove('hidden');
+                
+                // Устанавливаем значения для демо
+                document.getElementById('finalCoefficient').textContent = '86.2%';
+                document.getElementById('breakdownPreservation').textContent = teacher.preservation;
+                document.getElementById('breakdownEvents').textContent = teacher.events;
+                document.getElementById('breakdownOlympiads').textContent = teacher.olympiads;
+                document.getElementById('breakdownTeacher').textContent = '82%';
+                document.getElementById('breakdownPublications').textContent = '90%';
+            }
+        }
+
+        function hideTeacherDetail() {
+            document.getElementById('teachersListContent').parentElement.parentElement.classList.remove('hidden');
+            document.getElementById('teacherEvaluationDetail').classList.add('hidden');
+        }
+
+        function approveEvaluation() {
+            showNotification('success', 'Утверждено', 'Оценочный лист утвержден');
+        }
+
+        function rejectEvaluation() {
+            showNotification('warning', 'Отклонено', 'Оценочный лист отклонен');
+        }
+
+        function saveEvaluationReview() {
+            showNotification('success', 'Сохранено', 'Комментарии сохранены');
+        }
+
+        function updateSectionStatus(section) {
+            const checkbox = document.getElementById(section + 'Approved');
+            console.log(`Секция ${section}: ${checkbox.checked ? 'засчитана' : 'не засчитана'}`);
+        }
+
+        // Функции для расписания
+        function initializeScheduleModule() {
+            if (!localStorage.getItem(SCHEDULE_STORAGE_KEY)) {
+                initializeDemoSchedule();
+            }
+        }
+
+        function initializeDemoSchedule() {
+            const demoLessons = [
+                {
+                    id: '1',
+                    teacherId: '1',
+                    teacherName: 'Бабкина Екатерина Альбертовна',
+                    group: 'Р11.1',
+                    subject: 'Основы робототехники',
+                    date: new Date().toISOString().split('T')[0],
+                    startTime: '09:00',
+                    endTime: '10:30',
+                    classroom: 'Кабинет 201'
+                },
+                {
+                    id: '2',
+                    teacherId: '2',
+                    teacherName: 'Иванов Сергей Петрович',
+                    group: 'П15.3',
+                    subject: 'Программирование на Python',
+                    date: new Date().toISOString().split('T')[0],
+                    startTime: '11:00',
+                    endTime: '12:30',
+                    classroom: 'Кабинет 305'
+                }
+            ];
+            
+            localStorage.setItem(SCHEDULE_STORAGE_KEY, JSON.stringify(demoLessons));
+        }
+
+        function showCreateForm() {
+            document.getElementById('createForm').classList.add('active');
+            document.getElementById('viewForm').classList.remove('active');
+            updatePageTitle('schedule');
+        }
+
+        function showViewForm() {
+            document.getElementById('createForm').classList.remove('active');
+            document.getElementById('viewForm').classList.add('active');
+            updatePageTitle('schedule');
+        }
+
+        function addNewLesson() {
+            const teacherSelect = document.getElementById('teacherSelect');
+            const groupSelect = document.getElementById('groupSelect');
+            const subjectName = document.getElementById('subjectName');
+            const lessonDate = document.getElementById('lessonDate');
+            const classroom = document.getElementById('classroom');
+            const startTime = document.getElementById('startTime');
+            const endTime = document.getElementById('endTime');
+            
+            if (!teacherSelect.value || !groupSelect.value || !subjectName.value || !lessonDate.value || !classroom.value) {
+                showNotification('error', 'Ошибка', 'Заполните все обязательные поля');
+                return;
+            }
+            
+            const lessons = JSON.parse(localStorage.getItem(SCHEDULE_STORAGE_KEY)) || [];
+            const selectedTeacher = teacherSelect.options[teacherSelect.selectedIndex].text;
+            
+            const newLesson = {
+                id: Date.now().toString(),
+                teacherId: teacherSelect.value,
+                teacherName: selectedTeacher,
+                group: groupSelect.value,
+                subject: subjectName.value,
+                date: lessonDate.value,
+                startTime: startTime.value,
+                endTime: endTime.value,
+                classroom: classroom.value
+            };
+            
+            lessons.push(newLesson);
+            localStorage.setItem(SCHEDULE_STORAGE_KEY, JSON.stringify(lessons));
+            
+            showNotification('success', 'Успех', `Занятие добавлено для ${selectedTeacher}`);
+            clearForm();
+            updateScheduleStats();
+        }
+
+        function clearForm() {
+            document.getElementById('teacherSelect').value = '';
+            document.getElementById('groupSelect').value = '';
+            document.getElementById('subjectName').value = '';
+            document.getElementById('lessonDate').value = '';
+            document.getElementById('classroom').value = '';
+            document.getElementById('startTime').value = '09:00';
+            document.getElementById('endTime').value = '10:30';
+        }
+
+        function loadTeacherSchedule() {
+            const teacherSelect = document.getElementById('viewTeacherSelect');
+            const teacherId = teacherSelect.value;
+            
+            if (!teacherId) {
+                document.getElementById('teacherSchedule').innerHTML = `
+                    <div class="schedule-placeholder">
+                        <i class="fas fa-calendar-day" style="font-size: 64px; color: var(--text-light); margin-bottom: 16px;"></i>
+                        <p style="color: var(--text-light);">Выберите педагога для просмотра расписания</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const lessons = JSON.parse(localStorage.getItem(SCHEDULE_STORAGE_KEY)) || [];
+            const teacherLessons = lessons.filter(lesson => lesson.teacherId === teacherId);
+            
+            if (teacherLessons.length === 0) {
+                document.getElementById('teacherSchedule').innerHTML = `
+                    <div class="no-lessons">
+                        <i class="fas fa-calendar-times" style="font-size: 64px; color: var(--text-light); margin-bottom: 16px;"></i>
+                        <p style="color: var(--text-light);">У выбранного педагога нет занятий</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const selectedTeacher = teacherSelect.options[teacherSelect.selectedIndex].text;
+            
+            let scheduleHTML = `
+                <h4 style="margin-bottom: 16px;">Расписание: ${selectedTeacher}</h4>
+                <div class="table">
+                    <div class="table-header">
+                        <div>Дата</div>
+                        <div>Время</div>
+                        <div>Группа</div>
+                        <div>Предмет</div>
+                        <div>Аудитория</div>
+                    </div>
+                    <div class="table-content">
+            `;
+            
+            teacherLessons.forEach(lesson => {
+                scheduleHTML += `
+                    <div class="table-row">
+                        <div>${formatDate(lesson.date)}</div>
+                        <div>${lesson.startTime} - ${lesson.endTime}</div>
+                        <div>${lesson.group}</div>
+                        <div>${lesson.subject}</div>
+                        <div>${lesson.classroom}</div>
+                    </div>
+                `;
+            });
+            
+            scheduleHTML += '</div></div>';
+            document.getElementById('teacherSchedule').innerHTML = scheduleHTML;
+        }
+
+        function updateScheduleStats() {
+            const lessons = JSON.parse(localStorage.getItem(SCHEDULE_STORAGE_KEY)) || [];
+            const teachers = [...new Set(lessons.map(lesson => lesson.teacherId))];
+            
+            document.getElementById('totalLessonsCount').textContent = lessons.length;
+            document.getElementById('activeTeachersCount').textContent = teachers.length;
+        }
+
+        // Основные функции
+        function showModule(moduleName) {
+            document.querySelectorAll('.module').forEach(module => module.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            const targetModule = document.getElementById(moduleName);
+            if (targetModule) {
+                targetModule.classList.add('active');
+                const activeNav = document.querySelector(`[onclick="showModule('${moduleName}')"]`);
+                if (activeNav) activeNav.classList.add('active');
+                updatePageTitle(moduleName);
+                
+                if (moduleName === 'schedule') {
+                    updateScheduleStats();
+                }
+            }
+        }
+
+        function updatePageTitle(moduleName) {
+            const titles = {
+                'dashboard': 'Панель управления',
+                'evaluation': 'Оценочный коэффициент',
+                'schedule': 'Расписание'
+            };
+            document.getElementById('pageTitle').textContent = titles[moduleName] || moduleName;
+        }
+
+        function showNotifications() {
+            alert('🔔 У вас 5 новых уведомлений:\n\n• Новые оценочные листы для проверки\n• Запланирован методический совет\n• Обновление расписания\n• Сообщение от педагога\n• Напоминание о сроке сдачи отчетов');
+        }
+
+        function logout() {
+            if (confirm('Выйти из системы?')) {
+                localStorage.removeItem('currentUser');
+                window.location.href = 'index.html';
+            }
+        }
+
+        function viewDetails(item) {
+            alert(`📋 Просмотр деталей: ${item}`);
+        }
+
+        // Вспомогательные функции
+        function showNotification(type, title, message) {
+            const notification = document.getElementById('notification');
+            const icon = notification.querySelector('.notification-icon');
+            const titleEl = notification.querySelector('.notification-title');
+            const messageEl = notification.querySelector('.notification-message');
+            
+            notification.className = `notification ${type}`;
+            icon.className = `notification-icon fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}`;
+            titleEl.textContent = title;
+            messageEl.textContent = message;
+            
+            notification.classList.remove('hidden');
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => notification.classList.add('hidden'), 300);
+            }, 5000);
+        }
+
+        function getStatusBadge(status) {
+            const badges = {
+                'pending': '<span class="badge badge-warning">Ожидает проверки</span>',
+                'approved': '<span class="badge badge-success">Утверждено</span>',
+                'rejected': '<span class="badge badge-danger">Отклонено</span>'
+            };
+            return badges[status] || '<span class="badge">Неизвестно</span>';
+        }
+
+        function getUserInitials(name) {
+            return name.split(' ').map(n => n[0]).join('').toUpperCase();
+        }
+
+        function getStatusText(status) {
+            const statuses = {
+                'success': 'Завершено',
+                'warning': 'Ожидает',
+                'danger': 'Ошибка'
+            };
+            return statuses[status] || status;
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('ru-RU');
+        }
+
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            updateScheduleStats();
+        });
+    </script>
+</body>
+</html>

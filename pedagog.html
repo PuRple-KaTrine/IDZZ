@@ -1,0 +1,2114 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кванториум - Педагог</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <div class="logo-icon"><i class="fas fa-atom"></i></div>
+                <div class="logo-text">Кванториум</div>
+            </div>
+        </div>
+
+        <div class="nav-section" id="navSection">
+            <div class="nav-item active" onclick="showModule('dashboard')">
+                <div class="nav-icon"><i class="fas fa-tachometer-alt"></i></div>
+                <div>Характеристика страницы педагога</div>
+            </div>
+            <div class="nav-item" onclick="showModule('evaluation')">
+                <div class="nav-icon"><i class="fas fa-star"></i></div>
+                <div>Оценочный коэффициент</div>
+            </div>
+            <div class="nav-item" onclick="showModule('portfolio')">
+                <div class="nav-icon"><i class="fas fa-folder"></i></div>
+                <div>Личное портфолио</div>
+            </div>
+            <div class="nav-item" onclick="showModule('schedule')">
+                <div class="nav-icon"><i class="fas fa-calendar"></i></div>
+                <div>Расписание</div>
+            </div>
+        </div>
+
+        <div class="user-section">
+            <div class="user-profile">
+                <div class="user-avatar" id="userAvatar">БЕ</div>
+                <div class="user-info">
+                    <div class="user-name" id="userName">Бабкина Е.А.</div>
+                    <div class="user-role" id="userRole">Педагог</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <header class="header">
+            <h1 class="page-title" id="pageTitle">Характеристика страницы педагога</h1>
+            <div class="header-actions">
+                <button class="btn" onclick="showNotifications()">
+                    <i class="fas fa-bell"></i> Уведомления
+                </button>
+                <button class="btn btn-primary" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Выйти
+                </button>
+            </div>
+        </header>
+
+        <main class="content">
+            <!-- Дашборд -->
+            <div id="dashboard" class="module active">
+                <div class="dashboard-grid" id="dashboardGrid"></div>
+                <div class="table" id="recentActivityTable"></div>
+            </div>
+
+            <!-- Оценочный коэффициент -->
+            <div id="evaluation" class="module">
+                <div class="form-container">
+                    <div class="evaluation-header">
+                        <h3><i class="fas fa-star"></i> Оценочный коэффициент - Критерии оценки</h3>
+                        <p style="color: var(--text-light); margin-bottom: 24px;">Система оценки эффективности педагогической деятельности</p>
+                    </div>
+
+                    <!-- Сохранность контингента -->
+                    <div class="evaluation-section">
+                        <h4>1. Сохранность контингента обучающихся (не менее 95%)</h4>
+                        <div class="section-description">
+                            Учет обучающихся по группам. Отметьте статус каждого ученика.
+                        </div>
+                        
+                        <div class="groups-container" id="groupsContainer">
+                            <!-- Группы будут добавляться динамически -->
+                        </div>
+                        
+                        <div class="section-actions">
+                            <button class="btn btn-primary" onclick="addGroup()">
+                                <i class="fas fa-plus"></i> Добавить группу
+                            </button>
+                            <button class="btn" onclick="calculatePreservation()">
+                                <i class="fas fa-calculator"></i> Рассчитать сохранность
+                            </button>
+                        </div>
+                        
+                        <div id="preservationResult" class="result-card hidden">
+                            <div class="result-header">
+                                <span>Результат сохранности контингента:</span>
+                                <span id="preservationPercentage" class="result-value">0%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div id="preservationProgress" class="progress-fill" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Участие обучающихся в мероприятиях -->
+                    <div class="evaluation-section">
+                        <h4>2. Участие обучающихся в мероприятиях</h4>
+                        <div class="section-description">
+                            Учет участия обучающихся в олимпиадах, конференциях и других мероприятиях.
+                        </div>
+                        
+                        <div class="event-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Название мероприятия *</label>
+                                    <input type="text" class="form-control" id="eventName" placeholder="Например: Городская олимпиада по робототехнике">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Дата проведения *</label>
+                                    <input type="date" class="form-control" id="eventDate">
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Участвующие обучающиеся *</label>
+                                <select class="form-control" id="eventStudents" multiple style="height: 100px;">
+                                    <!-- Студенты будут добавляться динамически -->
+                                </select>
+                                <small style="color: var(--text-light);">Для выбора нескольких удерживайте Ctrl</small>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button class="btn btn-primary" onclick="addStudentEvent()">
+                                    <i class="fas fa-plus"></i> Добавить участие
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="table" id="studentEventsTable">
+                            <div class="table-header">
+                                <div>Мероприятие</div>
+                                <div>Дата</div>
+                                <div>Участники</div>
+                                <div>Действия</div>
+                            </div>
+                            <div class="table-content" id="studentEventsContent"></div>
+                        </div>
+                    </div>
+
+                    <!-- Успешность в олимпиадах -->
+                    <div class="evaluation-section">
+                        <h4>3. Успешность участия в предметных олимпиадах</h4>
+                        <div class="section-description">
+                            Учет призовых мест в олимпиадах и конкурсах.
+                        </div>
+                        
+                        <div class="event-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Название олимпиады *</label>
+                                    <input type="text" class="form-control" id="olympiadName" placeholder="Например: Всероссийская олимпиада по программированию">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Уровень *</label>
+                                    <select class="form-control" id="olympiadLevel">
+                                        <option value="">Выберите уровень</option>
+                                        <option value="school">Школьный</option>
+                                        <option value="municipal">Муниципальный</option>
+                                        <option value="regional">Региональный</option>
+                                        <option value="federal">Федеральный</option>
+                                        <option value="international">Международный</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Обучающийся *</label>
+                                    <select class="form-control" id="olympiadStudent">
+                                        <!-- Студенты будут добавляться динамически -->
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Занятое место *</label>
+                                    <select class="form-control" id="olympiadPlace">
+                                        <option value="">Выберите место</option>
+                                        <option value="1">1 место</option>
+                                        <option value="2">2 место</option>
+                                        <option value="3">3 место</option>
+                                        <option value="participant">Участник</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button class="btn btn-primary" onclick="addOlympiadResult()">
+                                    <i class="fas fa-plus"></i> Добавить результат
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="table" id="olympiadResultsTable">
+                            <div class="table-header">
+                                <div>Олимпиада</div>
+                                <div>Уровень</div>
+                                <div>Обучающийся</div>
+                                <div>Место</div>
+                                <div>Действия</div>
+                            </div>
+                            <div class="table-content" id="olympiadResultsContent"></div>
+                        </div>
+                    </div>
+
+                    <!-- Участие педагога в мероприятиях -->
+                    <div class="evaluation-section">
+                        <h4>4. Участие педагога в мероприятиях</h4>
+                        <div class="section-description">
+                            Учет мероприятий, в которых участвовал педагог.
+                        </div>
+                        
+                        <div class="event-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Название мероприятия *</label>
+                                    <input type="text" class="form-control" id="teacherEventName" placeholder="Например: Методический семинар">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Дата *</label>
+                                    <input type="date" class="form-control" id="teacherEventDate">
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Роль в мероприятии *</label>
+                                    <select class="form-control" id="teacherEventRole">
+                                        <option value="">Выберите роль</option>
+                                        <option value="organizer">Организатор</option>
+                                        <option value="speaker">Докладчик</option>
+                                        <option value="participant">Участник</option>
+                                        <option value="jury">Член жюри</option>
+                                        <option value="moderator">Модератор</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Уровень мероприятия *</label>
+                                    <select class="form-control" id="teacherEventLevel">
+                                        <option value="">Выберите уровень</option>
+                                        <option value="institutional">Внутриучрежденческий</option>
+                                        <option value="municipal">Муниципальный</option>
+                                        <option value="regional">Региональный</option>
+                                        <option value="federal">Федеральный</option>
+                                        <option value="international">Международный</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button class="btn btn-primary" onclick="addTeacherEvent()">
+                                    <i class="fas fa-plus"></i> Добавить мероприятие
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="table" id="teacherEventsTable">
+                            <div class="table-header">
+                                <div>Мероприятие</div>
+                                <div>Дата</div>
+                                <div>Роль</div>
+                                <div>Уровень</div>
+                                <div>Действия</div>
+                            </div>
+                            <div class="table-content" id="teacherEventsContent"></div>
+                        </div>
+                    </div>
+
+                    <!-- Публикации и новости -->
+                    <div class="evaluation-section">
+                        <h4>5. Подготовка анонсов, новостей, пресс и пост-релизов</h4>
+                        <div class="section-description">
+                            Учет публикаций на сайте учреждения и в публичных медиаканалах.
+                        </div>
+                        
+                        <div class="event-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Заголовок публикации *</label>
+                                    <input type="text" class="form-control" id="publicationTitle" placeholder="Например: Итоги конкурса робототехники">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Дата публикации *</label>
+                                    <input type="date" class="form-control" id="publicationDate">
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Ссылка на публикацию *</label>
+                                    <input type="url" class="form-control" id="publicationUrl" placeholder="https://example.com/news/123">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Тип публикации *</label>
+                                    <select class="form-control" id="publicationType">
+                                        <option value="">Выберите тип</option>
+                                        <option value="news">Новость</option>
+                                        <option value="announcement">Анонс</option>
+                                        <option value="press-release">Пресс-релиз</option>
+                                        <option value="post-release">Пост-релиз</option>
+                                        <option value="article">Статья</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button class="btn btn-primary" onclick="addPublication()">
+                                    <i class="fas fa-plus"></i> Добавить публикацию
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="table" id="publicationsTable">
+                            <div class="table-header">
+                                <div>Заголовок</div>
+                                <div>Дата</div>
+                                <div>Тип</div>
+                                <div>Ссылка</div>
+                                <div>Действия</div>
+                            </div>
+                            <div class="table-content" id="publicationsContent"></div>
+                        </div>
+                    </div>
+
+                    <!-- Итоговый расчет -->
+                    <div class="evaluation-section" style="background: var(--surface); padding: 24px; border-radius: var(--radius); margin-top: 32px;">
+                        <h4 style="margin-bottom: 16px;">Итоговый оценочный коэффициент</h4>
+                        <div class="form-actions">
+                            <button class="btn btn-primary" onclick="calculateTotalCoefficient()" style="font-size: 16px; padding: 12px 24px;">
+                                <i class="fas fa-chart-line"></i> Рассчитать общий коэффициент
+                            </button>
+                        </div>
+                        
+                        <div id="totalCoefficientResult" class="result-card hidden" style="margin-top: 20px;">
+                            <div class="result-header">
+                                <span>Общий оценочный коэффициент:</span>
+                                <span id="totalCoefficientValue" class="result-value" style="font-size: 24px;">0%</span>
+                            </div>
+                            <div class="progress-bar" style="height: 8px;">
+                                <div id="totalCoefficientProgress" class="progress-fill" style="width: 0%"></div>
+                            </div>
+                            <div id="coefficientDetails" style="margin-top: 16px; font-size: 14px; color: var(--text-light);"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Личное портфолио -->
+            <div id="portfolio" class="module">
+                <div class="form-container">
+                    <div class="portfolio-header">
+                        <h3><i class="fas fa-folder"></i> Личное портфолио педагога</h3>
+                        <p style="color: var(--text-light); margin-bottom: 24px;">Система для ведения профессионального портфолио</p>
+                    </div>
+
+                    <!-- Загрузка документов -->
+                    <div class="portfolio-section">
+                        <h4>Дипломы и сертификаты повышения квалификации</h4>
+                        <div class="section-description">
+                            Загрузите сканы дипломов, сертификатов и документов о повышении квалификации
+                        </div>
+                        
+                        <div class="upload-area" id="diplomaUploadArea">
+                            <div class="upload-content">
+                                <i class="fas fa-cloud-upload-alt" style="font-size: 48px; color: var(--primary); margin-bottom: 16px;"></i>
+                                <h5>Перетащите файлы сюда</h5>
+                                <p style="color: var(--text-light); margin-bottom: 16px;">или</p>
+                                <input type="file" id="diplomaFileInput" accept=".pdf,.jpg,.jpeg,.png" multiple style="display: none;">
+                                <button class="btn btn-primary" onclick="document.getElementById('diplomaFileInput').click()">
+                                    <i class="fas fa-folder-open"></i> Выбрать файлы
+                                </button>
+                                <p style="color: var(--text-light); font-size: 12px; margin-top: 8px;">
+                                    Поддерживаемые форматы: PDF, JPG, PNG (макс. 10MB)
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="documents-grid" id="diplomasGrid">
+                            <!-- Документы будут загружаться здесь -->
+                        </div>
+                    </div>
+
+                    <!-- Благодарности и грамоты -->
+                    <div class="portfolio-section">
+                        <h4>Благодарности и грамоты</h4>
+                        <div class="section-description">
+                            Загрузите сканы благодарностей, грамот и почетных грамот
+                        </div>
+                        
+                        <div class="upload-area" id="gratitudeUploadArea">
+                            <div class="upload-content">
+                                <i class="fas fa-award" style="font-size: 48px; color: var(--warning); margin-bottom: 16px;"></i>
+                                <h5>Перетащите файлы сюда</h5>
+                                <p style="color: var(--text-light); margin-bottom: 16px;">или</p>
+                                <input type="file" id="gratitudeFileInput" accept=".pdf,.jpg,.jpeg,.png" multiple style="display: none;">
+                                <button class="btn" style="background: var(--warning); color: white;" onclick="document.getElementById('gratitudeFileInput').click()">
+                                    <i class="fas fa-folder-open"></i> Выбрать файлы
+                                </button>
+                                <p style="color: var(--text-light); font-size: 12px; margin-top: 8px;">
+                                    Поддерживаемые форматы: PDF, JPG, PNG (макс. 10MB)
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="documents-grid" id="gratitudesGrid">
+                            <!-- Благодарности будут загружаться здесь -->
+                        </div>
+                    </div>
+
+                    <!-- Прочие достижения -->
+                    <div class="portfolio-section">
+                        <h4>Прочие достижения и документы</h4>
+                        <div class="section-description">
+                            Дополнительные документы, подтверждающие профессиональные достижения
+                        </div>
+                        
+                        <div class="upload-area" id="otherUploadArea">
+                            <div class="upload-content">
+                                <i class="fas fa-star" style="font-size: 48px; color: var(--success); margin-bottom: 16px;"></i>
+                                <h5>Перетащите файлы сюда</h5>
+                                <p style="color: var(--text-light); margin-bottom: 16px;">или</p>
+                                <input type="file" id="otherFileInput" accept=".pdf,.jpg,.jpeg,.png" multiple style="display: none;">
+                                <button class="btn" style="background: var(--success); color: white;" onclick="document.getElementById('otherFileInput').click()">
+                                    <i class="fas fa-folder-open"></i> Выбрать файлы
+                                </button>
+                                <p style="color: var(--text-light); font-size: 12px; margin-top: 8px;">
+                                    Поддерживаемые форматы: PDF, JPG, PNG (макс. 10MB)
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="documents-grid" id="otherDocsGrid">
+                            <!-- Другие документы будут загружаться здесь -->
+                        </div>
+                    </div>
+
+                    <!-- Статистика портфолио -->
+                    <div class="portfolio-stats">
+                        <div class="stat-card primary">
+                            <div class="stat-header">
+                                <div class="stat-title">Всего документов</div>
+                                <div class="stat-icon"><i class="fas fa-file-alt"></i></div>
+                            </div>
+                            <div class="stat-value" id="totalDocuments">0</div>
+                        </div>
+                        
+                        <div class="stat-card success">
+                            <div class="stat-header">
+                                <div class="stat-title">Дипломы</div>
+                                <div class="stat-icon"><i class="fas fa-graduation-cap"></i></div>
+                            </div>
+                            <div class="stat-value" id="diplomasCount">0</div>
+                        </div>
+                        
+                        <div class="stat-card warning">
+                            <div class="stat-header">
+                                <div class="stat-title">Благодарности</div>
+                                <div class="stat-icon"><i class="fas fa-award"></i></div>
+                            </div>
+                            <div class="stat-value" id="gratitudesCount">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Расписание для педагога -->
+            <div id="schedule" class="module">
+                <div class="form-container">
+                    <div class="schedule-header">
+                        <h3><i class="fas fa-calendar-alt"></i> Мое расписание</h3>
+                        <p style="color: var(--text-light); margin-bottom: 24px;">Просмотр занятий и мероприятий</p>
+                    </div>
+
+                    <!-- Календарь -->
+                    <div class="calendar-controls">
+                        <div class="calendar-nav">
+                            <button class="btn" onclick="changeMonth(-1)">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <h4 id="currentMonthYear">Октябрь 2024</h4>
+                            <button class="btn" onclick="changeMonth(1)">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                        <div class="calendar-actions">
+                            <button class="btn btn-primary" onclick="showEventModal()">
+                                <i class="fas fa-plus"></i> Добавить событие
+                            </button>
+                            <button class="btn" onclick="toggleView()">
+                                <i class="fas fa-list"></i> Список событий
+                            </button>
+                            <button class="btn" onclick="goToToday()">
+                                <i class="fas fa-calendar-day"></i> Сегодня
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="calendar-wrapper">
+                        <div class="calendar-header">
+                            <div class="calendar-day-header">Пн</div>
+                            <div class="calendar-day-header">Вт</div>
+                            <div class="calendar-day-header">Ср</div>
+                            <div class="calendar-day-header">Чт</div>
+                            <div class="calendar-day-header">Пт</div>
+                            <div class="calendar-day-header">Сб</div>
+                            <div class="calendar-day-header">Вс</div>
+                        </div>
+                        <div class="calendar-grid" id="calendarGrid">
+                            <!-- Календарь будет генерироваться динамически -->
+                        </div>
+                    </div>
+
+                    <!-- Список событий (альтернативный вид) -->
+                    <div id="eventsListView" class="events-list-view hidden">
+                        <div class="events-list-header">
+                            <h4>Предстоящие события</h4>
+                            <div class="events-filter">
+                                <select class="form-control" id="eventsFilter" onchange="filterEvents()">
+                                    <option value="all">Все события</option>
+                                    <option value="lesson">Занятия</option>
+                                    <option value="event">Мероприятия</option>
+                                    <option value="personal">Личные</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="events-list" id="eventsList">
+                            <!-- Список событий будет генерироваться динамически -->
+                        </div>
+                    </div>
+
+                    <!-- Статистика -->
+                    <div class="calendar-stats">
+                        <div class="stat-card primary">
+                            <div class="stat-header">
+                                <div class="stat-title">Событий в этом месяце</div>
+                                <div class="stat-icon"><i class="fas fa-calendar"></i></div>
+                            </div>
+                            <div class="stat-value" id="monthEventsCount">0</div>
+                        </div>
+                        <div class="stat-card success">
+                            <div class="stat-header">
+                                <div class="stat-title">Занятий на неделе</div>
+                                <div class="stat-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+                            </div>
+                            <div class="stat-value" id="weekLessonsCount">0</div>
+                        </div>
+                        <div class="stat-card warning">
+                            <div class="stat-header">
+                                <div class="stat-title">Ближайшее событие</div>
+                                <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                            </div>
+                            <div class="stat-value" id="nextEventTime">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Модальное окно добавления события -->
+    <div id="eventModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4><i class="fas fa-calendar-plus"></i> Добавить событие</h4>
+                <button class="modal-close" onclick="hideEventModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Название события *</label>
+                    <input type="text" class="form-control" id="eventTitle" placeholder="Например: Занятие по робототехнике">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Дата начала *</label>
+                        <input type="date" class="form-control" id="eventStartDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Время начала *</label>
+                        <input type="time" class="form-control" id="eventStartTime" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Дата окончания</label>
+                        <input type="date" class="form-control" id="eventEndDate">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Время окончания</label>
+                        <input type="time" class="form-control" id="eventEndTime">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Тип события *</label>
+                    <select class="form-control" id="eventType" required>
+                        <option value="">Выберите тип</option>
+                        <option value="lesson">Занятие</option>
+                        <option value="event">Мероприятие</option>
+                        <option value="meeting">Совещание</option>
+                        <option value="personal">Личное</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Группа/Аудитория</label>
+                    <input type="text" class="form-control" id="eventLocation" placeholder="Например: Группа Р11.1, Кабинет 201">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Описание</label>
+                    <textarea class="form-control" id="eventDescription" rows="3" placeholder="Дополнительная информация о событии..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Цвет события</label>
+                    <div class="color-picker">
+                        <div class="color-option selected" data-color="#3b82f6" onclick="selectColor(this)"></div>
+                        <div class="color-option" data-color="#10b981" onclick="selectColor(this)"></div>
+                        <div class="color-option" data-color="#f59e0b" onclick="selectColor(this)"></div>
+                        <div class="color-option" data-color="#ef4444" onclick="selectColor(this)"></div>
+                        <div class="color-option" data-color="#8b5cf6" onclick="selectColor(this)"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="saveEvent()">
+                    <i class="fas fa-save"></i> Сохранить событие
+                </button>
+                <button class="btn" onclick="hideEventModal()">
+                    <i class="fas fa-times"></i> Отмена
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="notification" class="notification hidden">
+        <div class="notification-icon"></div>
+        <div class="notification-content">
+            <div class="notification-title" style="font-weight: 600; font-size: 14px;"></div>
+            <div class="notification-message" style="font-size: 13px; color: var(--text-light);"></div>
+        </div>
+    </div>
+
+    <script>
+        // Конфигурация педагога
+        const PEDAGOG_CONFIG = {
+            modules: ['dashboard', 'evaluation', 'portfolio', 'schedule'],
+            navItems: [
+                { id: 'dashboard', icon: 'fas fa-tachometer-alt', text: 'Панель управления' },
+                { id: 'evaluation', icon: 'fas fa-star', text: 'Оценочный коэффициент' },
+                { id: 'portfolio', icon: 'fas fa-folder', text: 'Личное портфолио' },
+                { id: 'schedule', icon: 'fas fa-calendar', text: 'Расписание' }
+            ],
+            dashboardStats: [
+                { title: 'Оценочный коэффициент', value: '86.2%', icon: 'fas fa-star', type: 'primary', progress: 86.2 },
+                { title: 'Активные группы', value: '5', icon: 'fas fa-users', type: 'success' },
+                { title: 'Достижения в портфолио', value: '12', icon: 'fas fa-trophy', type: 'warning' },
+                { title: 'Занятий на неделе', value: '15', icon: 'fas fa-calendar', type: 'info' }
+            ]
+        };
+
+        // Хранилища
+        const EVALUATION_STORAGE_KEY = 'kvantorium_evaluation_data';
+        const PORTFOLIO_STORAGE_KEY = 'kvantorium_portfolio';
+        const EVENTS_STORAGE_KEY = 'kvantorium_events';
+
+        // Демо-данные
+        const demoStudents = [
+            'Иванов Алексей Сергеевич',
+            'Петрова Мария Ивановна',
+            'Сидоров Иван Петрович',
+            'Козлова Анна Дмитриевна',
+            'Смирнов Дмитрий Алексеевич',
+            'Федорова Екатерина Сергеевна',
+            'Васильев Андрей Владимирович',
+            'Павлова Ольга Николаевна',
+            'Григорьев Михаил Игоревич',
+            'Никитина Татьяна Викторовна'
+        ];
+
+        const demoGroups = [
+            { name: 'Р11.1 - Робототехника', students: ['Иванов Алексей', 'Петрова Мария', 'Сидоров Иван', 'Козлова Анна'] },
+            { name: 'Р12.2 - Робототехника', students: ['Смирнов Дмитрий', 'Федорова Екатерина', 'Васильев Андрей'] },
+            { name: 'П15.3 - Программирование', students: ['Павлова Ольга', 'Григорьев Михаил', 'Никитина Татьяна'] }
+        ];
+
+        // Загрузка приложения
+        document.addEventListener('DOMContentLoaded', function() {
+            const userData = JSON.parse(localStorage.getItem('currentUser'));
+            if (!userData || userData.role !== 'pedagog') {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            updateUserInterface(userData);
+            generateDashboard();
+            initializeEvaluationModule();
+            initializePortfolioModule();
+            initializeCalendarModule();
+        });
+
+        function updateUserInterface(userData) {
+            document.getElementById('userName').textContent = userData.name;
+            document.getElementById('userRole').textContent = 'Педагог';
+            document.getElementById('userAvatar').textContent = getUserInitials(userData.name);
+        }
+
+        function generateDashboard() {
+            const dashboardGrid = document.getElementById('dashboardGrid');
+            const stats = PEDAGOG_CONFIG.dashboardStats;
+            
+            dashboardGrid.innerHTML = '';
+            stats.forEach(stat => {
+                const statCard = document.createElement('div');
+                statCard.className = `stat-card ${stat.type}`;
+                let progressBar = stat.progress ? `<div class="progress-bar"><div class="progress-fill" style="width: ${stat.progress}%"></div></div>` : '';
+                statCard.innerHTML = `
+                    <div class="stat-header">
+                        <div class="stat-title">${stat.title}</div>
+                        <div class="stat-icon"><i class="${stat.icon}"></i></div>
+                    </div>
+                    <div class="stat-value">${stat.value}</div>
+                    ${progressBar}
+                `;
+                dashboardGrid.appendChild(statCard);
+            });
+            
+            generateRecentActivity();
+        }
+
+        function generateRecentActivity() {
+            const table = document.getElementById('recentActivityTable');
+            const activities = [
+                { date: '25.10.2024', event: 'Обновлен оценочный коэффициент', status: 'success', action: 'Оценочный коэффициент' },
+                { date: '24.10.2024', event: 'Добавлено новое достижение', status: 'success', action: 'Достижение' },
+                { date: '23.10.2024', event: 'Запланировано занятие', status: 'warning', action: 'Расписание' },
+                { date: '22.10.2024', event: 'Получена благодарность', status: 'success', action: 'Портфолио' }
+            ];
+            
+            let tableHTML = `
+                <div class="table-header">
+                    <div>Дата</div>
+                    <div>Событие</div>
+                    <div>Статус</div>
+                    <div>Действия</div>
+                </div>
+                <div class="table-content">
+            `;
+            
+            activities.forEach(activity => {
+                const statusClass = `badge-${activity.status}`;
+                tableHTML += `
+                    <div class="table-row">
+                        <div>${activity.date}</div>
+                        <div>${activity.event}</div>
+                        <div><span class="badge ${statusClass}">${getStatusText(activity.status)}</span></div>
+                        <div><button class="btn btn-sm" onclick="viewDetails('${activity.action}')">Просмотр</button></div>
+                    </div>
+                `;
+            });
+            
+            tableHTML += '</div>';
+            table.innerHTML = tableHTML;
+        }
+
+        // Модуль оценочного коэффициента
+        function initializeEvaluationModule() {
+            loadGroups();
+            populateStudentSelects();
+            
+            // Загрузка сохраненных данных
+            loadEvaluationData();
+        }
+
+        function loadGroups() {
+            const groupsContainer = document.getElementById('groupsContainer');
+            const savedGroups = getEvaluationData().groups || demoGroups;
+            
+            groupsContainer.innerHTML = '';
+            savedGroups.forEach((group, index) => {
+                addGroupToDOM(group, index);
+            });
+        }
+
+        function addGroup() {
+            const groupsContainer = document.getElementById('groupsContainer');
+            const groupCount = groupsContainer.children.length + 1;
+            const newGroup = {
+                name: `Группа ${groupCount}`,
+                students: []
+            };
+            
+            addGroupToDOM(newGroup, groupCount - 1);
+            
+            // Сохраняем в хранилище
+            const data = getEvaluationData();
+            data.groups = data.groups || [];
+            data.groups.push(newGroup);
+            saveEvaluationData(data);
+            
+            // Обновляем списки студентов
+            populateStudentSelects();
+        }
+
+        function addGroupToDOM(group, index) {
+            const groupsContainer = document.getElementById('groupsContainer');
+            
+            const groupDiv = document.createElement('div');
+            groupDiv.className = 'group-card';
+            groupDiv.innerHTML = `
+                <div class="group-header">
+                    <div>
+                        <strong>${group.name}</strong>
+                        <div style="font-size: 14px; color: var(--text-light); margin-top: 4px;">${group.students.length} обучающихся</div>
+                    </div>
+                    <div>
+                        <button class="btn btn-sm" onclick="addStudentToGroup(${index})">
+                            <i class="fas fa-plus"></i> Добавить студента
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="removeGroup(${index})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="students-list" id="groupStudents${index}">
+                    ${group.students.map((student, studentIndex) => `
+                        <div class="student-item">
+                            <label>
+                                <input type="checkbox" class="student-status" data-group="${index}" data-student="${studentIndex}" ${student.status === 'active' ? 'checked' : ''}>
+                                ${student.name}
+                            </label>
+                            <button class="btn btn-xs" onclick="removeStudent(${index}, ${studentIndex})">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            
+            groupsContainer.appendChild(groupDiv);
+        }
+
+        function addStudentToGroup(groupIndex) {
+            const studentName = prompt('Введите имя студента:');
+            if (studentName && studentName.trim()) {
+                const data = getEvaluationData();
+                if (!data.groups[groupIndex].students) {
+                    data.groups[groupIndex].students = [];
+                }
+                
+                data.groups[groupIndex].students.push({
+                    name: studentName.trim(),
+                    status: 'active'
+                });
+                
+                saveEvaluationData(data);
+                loadGroups();
+                populateStudentSelects();
+            }
+        }
+
+        function removeStudent(groupIndex, studentIndex) {
+            const data = getEvaluationData();
+            data.groups[groupIndex].students.splice(studentIndex, 1);
+            saveEvaluationData(data);
+            loadGroups();
+            populateStudentSelects();
+        }
+
+        function removeGroup(groupIndex) {
+            if (confirm('Удалить группу?')) {
+                const data = getEvaluationData();
+                data.groups.splice(groupIndex, 1);
+                saveEvaluationData(data);
+                loadGroups();
+                populateStudentSelects();
+            }
+        }
+
+        function calculatePreservation() {
+            const data = getEvaluationData();
+            let totalStudents = 0;
+            let activeStudents = 0;
+            
+            data.groups?.forEach(group => {
+                group.students?.forEach(student => {
+                    totalStudents++;
+                    if (student.status === 'active') {
+                        activeStudents++;
+                    }
+                });
+            });
+            
+            const percentage = totalStudents > 0 ? Math.round((activeStudents / totalStudents) * 100) : 0;
+            
+            document.getElementById('preservationResult').classList.remove('hidden');
+            document.getElementById('preservationPercentage').textContent = `${percentage}%`;
+            document.getElementById('preservationProgress').style.width = `${percentage}%`;
+            
+            // Обновляем значение в дашборде
+            PEDAGOG_CONFIG.dashboardStats[0].value = `${percentage}%`;
+            PEDAGOG_CONFIG.dashboardStats[0].progress = percentage;
+            
+            showNotification('success', 'Рассчитано', `Сохранность контингента: ${percentage}%`);
+        }
+
+        function populateStudentSelects() {
+            const data = getEvaluationData();
+            const allStudents = [];
+            
+            data.groups?.forEach(group => {
+                group.students?.forEach(student => {
+                    allStudents.push(student.name);
+                });
+            });
+            
+            // Обновляем все селекты
+            const selectElements = [
+                document.getElementById('eventStudents'),
+                document.getElementById('olympiadStudent')
+            ];
+            
+            selectElements.forEach(select => {
+                if (select) {
+                    select.innerHTML = '';
+                    allStudents.forEach(student => {
+                        const option = document.createElement('option');
+                        option.value = student;
+                        option.textContent = student;
+                        select.appendChild(option);
+                    });
+                }
+            });
+        }
+
+        function addStudentEvent() {
+            const eventName = document.getElementById('eventName').value;
+            const eventDate = document.getElementById('eventDate').value;
+            const eventStudents = Array.from(document.getElementById('eventStudents').selectedOptions).map(opt => opt.value);
+            
+            if (!eventName || !eventDate || eventStudents.length === 0) {
+                showNotification('error', 'Ошибка', 'Заполните все обязательные поля');
+                return;
+            }
+            
+            const data = getEvaluationData();
+            data.studentEvents = data.studentEvents || [];
+            
+            data.studentEvents.push({
+                name: eventName,
+                date: eventDate,
+                students: eventStudents
+            });
+            
+            saveEvaluationData(data);
+            showNotification('success', 'Добавлено', 'Участие в мероприятии добавлено');
+            loadStudentEvents();
+            
+            // Очистка формы
+            document.getElementById('eventName').value = '';
+            document.getElementById('eventDate').value = '';
+            document.getElementById('eventStudents').selectedIndex = -1;
+        }
+
+        function loadStudentEvents() {
+            const data = getEvaluationData();
+            const eventsContent = document.getElementById('studentEventsContent');
+            
+            let html = '';
+            data.studentEvents?.forEach((event, index) => {
+                html += `
+                    <div class="table-row">
+                        <div>${event.name}</div>
+                        <div>${formatDate(event.date)}</div>
+                        <div>${event.students.join(', ')}</div>
+                        <div>
+                            <button class="btn btn-sm btn-danger" onclick="removeStudentEvent(${index})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            eventsContent.innerHTML = html || '<div class="table-row" style="text-align: center; padding: 20px; color: var(--text-light);">Нет данных</div>';
+        }
+
+        function removeStudentEvent(index) {
+            const data = getEvaluationData();
+            data.studentEvents.splice(index, 1);
+            saveEvaluationData(data);
+            loadStudentEvents();
+        }
+
+        function addOlympiadResult() {
+            const olympiadName = document.getElementById('olympiadName').value;
+            const olympiadLevel = document.getElementById('olympiadLevel').value;
+            const olympiadStudent = document.getElementById('olympiadStudent').value;
+            const olympiadPlace = document.getElementById('olympiadPlace').value;
+            
+            if (!olympiadName || !olympiadLevel || !olympiadStudent || !olympiadPlace) {
+                showNotification('error', 'Ошибка', 'Заполните все обязательные поля');
+                return;
+            }
+            
+            const data = getEvaluationData();
+            data.olympiadResults = data.olympiadResults || [];
+            
+            data.olympiadResults.push({
+                name: olympiadName,
+                level: olympiadLevel,
+                student: olympiadStudent,
+                place: olympiadPlace
+            });
+            
+            saveEvaluationData(data);
+            showNotification('success', 'Добавлено', 'Результат олимпиады добавлен');
+            loadOlympiadResults();
+            
+            // Очистка формы
+            document.getElementById('olympiadName').value = '';
+            document.getElementById('olympiadLevel').value = '';
+            document.getElementById('olympiadStudent').value = '';
+            document.getElementById('olympiadPlace').value = '';
+        }
+
+        function loadOlympiadResults() {
+            const data = getEvaluationData();
+            const resultsContent = document.getElementById('olympiadResultsContent');
+            
+            let html = '';
+            data.olympiadResults?.forEach((result, index) => {
+                html += `
+                    <div class="table-row">
+                        <div>${result.name}</div>
+                        <div>${getLevelText(result.level)}</div>
+                        <div>${result.student}</div>
+                        <div>${getPlaceText(result.place)}</div>
+                        <div>
+                            <button class="btn btn-sm btn-danger" onclick="removeOlympiadResult(${index})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            resultsContent.innerHTML = html || '<div class="table-row" style="text-align: center; padding: 20px; color: var(--text-light);">Нет данных</div>';
+        }
+
+        function removeOlympiadResult(index) {
+            const data = getEvaluationData();
+            data.olympiadResults.splice(index, 1);
+            saveEvaluationData(data);
+            loadOlympiadResults();
+        }
+
+        function addTeacherEvent() {
+            const eventName = document.getElementById('teacherEventName').value;
+            const eventDate = document.getElementById('teacherEventDate').value;
+            const eventRole = document.getElementById('teacherEventRole').value;
+            const eventLevel = document.getElementById('teacherEventLevel').value;
+            
+            if (!eventName || !eventDate || !eventRole || !eventLevel) {
+                showNotification('error', 'Ошибка', 'Заполните все обязательные поля');
+                return;
+            }
+            
+            const data = getEvaluationData();
+            data.teacherEvents = data.teacherEvents || [];
+            
+            data.teacherEvents.push({
+                name: eventName,
+                date: eventDate,
+                role: eventRole,
+                level: eventLevel
+            });
+            
+            saveEvaluationData(data);
+            showNotification('success', 'Добавлено', 'Участие педагога добавлено');
+            loadTeacherEvents();
+            
+            // Очистка формы
+            document.getElementById('teacherEventName').value = '';
+            document.getElementById('teacherEventDate').value = '';
+            document.getElementById('teacherEventRole').value = '';
+            document.getElementById('teacherEventLevel').value = '';
+        }
+
+        function loadTeacherEvents() {
+            const data = getEvaluationData();
+            const eventsContent = document.getElementById('teacherEventsContent');
+            
+            let html = '';
+            data.teacherEvents?.forEach((event, index) => {
+                html += `
+                    <div class="table-row">
+                        <div>${event.name}</div>
+                        <div>${formatDate(event.date)}</div>
+                        <div>${getRoleText(event.role)}</div>
+                        <div>${getLevelText(event.level)}</div>
+                        <div>
+                            <button class="btn btn-sm btn-danger" onclick="removeTeacherEvent(${index})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            eventsContent.innerHTML = html || '<div class="table-row" style="text-align: center; padding: 20px; color: var(--text-light);">Нет данных</div>';
+        }
+
+        function removeTeacherEvent(index) {
+            const data = getEvaluationData();
+            data.teacherEvents.splice(index, 1);
+            saveEvaluationData(data);
+            loadTeacherEvents();
+        }
+
+        function addPublication() {
+            const title = document.getElementById('publicationTitle').value;
+            const date = document.getElementById('publicationDate').value;
+            const url = document.getElementById('publicationUrl').value;
+            const type = document.getElementById('publicationType').value;
+            
+            if (!title || !date || !url || !type) {
+                showNotification('error', 'Ошибка', 'Заполните все обязательные поля');
+                return;
+            }
+            
+            const data = getEvaluationData();
+            data.publications = data.publications || [];
+            
+            data.publications.push({
+                title: title,
+                date: date,
+                url: url,
+                type: type
+            });
+            
+            saveEvaluationData(data);
+            showNotification('success', 'Добавлено', 'Публикация добавлена');
+            loadPublications();
+            
+            // Очистка формы
+            document.getElementById('publicationTitle').value = '';
+            document.getElementById('publicationDate').value = '';
+            document.getElementById('publicationUrl').value = '';
+            document.getElementById('publicationType').value = '';
+        }
+
+        function loadPublications() {
+            const data = getEvaluationData();
+            const publicationsContent = document.getElementById('publicationsContent');
+            
+            let html = '';
+            data.publications?.forEach((pub, index) => {
+                html += `
+                    <div class="table-row">
+                        <div>${pub.title}</div>
+                        <div>${formatDate(pub.date)}</div>
+                        <div>${getPublicationTypeText(pub.type)}</div>
+                        <div><a href="${pub.url}" target="_blank" style="color: var(--primary);">Ссылка</a></div>
+                        <div>
+                            <button class="btn btn-sm btn-danger" onclick="removePublication(${index})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            publicationsContent.innerHTML = html || '<div class="table-row" style="text-align: center; padding: 20px; color: var(--text-light);">Нет данных</div>';
+        }
+
+        function removePublication(index) {
+            const data = getEvaluationData();
+            data.publications.splice(index, 1);
+            saveEvaluationData(data);
+            loadPublications();
+        }
+
+        function calculateTotalCoefficient() {
+            const data = getEvaluationData();
+            
+            // Расчет сохранности
+            let totalStudents = 0;
+            let activeStudents = 0;
+            data.groups?.forEach(group => {
+                group.students?.forEach(student => {
+                    totalStudents++;
+                    if (student.status === 'active') activeStudents++;
+                });
+            });
+            const preservationScore = totalStudents > 0 ? (activeStudents / totalStudents) * 100 : 0;
+            
+            // Расчет мероприятий (демо)
+            const eventsScore = data.studentEvents?.length > 0 ? 80 : 50;
+            
+            // Расчет олимпиад (демо)
+            const olympiadsScore = data.olympiadResults?.length > 0 ? 75 : 40;
+            
+            // Расчет участия педагога (демо)
+            const teacherEventsScore = data.teacherEvents?.length > 0 ? 82 : 30;
+            
+            // Расчет публикаций (демо)
+            const publicationsScore = data.publications?.length > 0 ? 90 : 20;
+            
+            // Общий коэффициент (взвешенный)
+            const totalScore = Math.round(
+                preservationScore * 0.3 +
+                eventsScore * 0.2 +
+                olympiadsScore * 0.2 +
+                teacherEventsScore * 0.15 +
+                publicationsScore * 0.15
+            );
+            
+            // Отображение результатов
+            document.getElementById('totalCoefficientResult').classList.remove('hidden');
+            document.getElementById('totalCoefficientValue').textContent = `${totalScore}%`;
+            document.getElementById('totalCoefficientProgress').style.width = `${totalScore}%`;
+            
+            const details = document.getElementById('coefficientDetails');
+            details.innerHTML = `
+                <div>Сохранность контингента: ${Math.round(preservationScore)}%</div>
+                <div>Участие в мероприятиях: ${Math.round(eventsScore)}%</div>
+                <div>Успешность в олимпиадах: ${Math.round(olympiadsScore)}%</div>
+                <div>Участие педагога: ${Math.round(teacherEventsScore)}%</div>
+                <div>Публикации: ${Math.round(publicationsScore)}%</div>
+            `;
+            
+            showNotification('success', 'Рассчитано', `Общий оценочный коэффициент: ${totalScore}%`);
+        }
+
+        // Модуль портфолио
+        function initializePortfolioModule() {
+            loadPortfolioDocuments();
+            setupFileUploads();
+        }
+
+        function setupFileUploads() {
+            // Дипломы
+            document.getElementById('diplomaFileInput').addEventListener('change', function(e) {
+                handleFileUpload(e.target.files, 'diplomas');
+            });
+            
+            // Благодарности
+            document.getElementById('gratitudeFileInput').addEventListener('change', function(e) {
+                handleFileUpload(e.target.files, 'gratitudes');
+            });
+            
+            // Прочие документы
+            document.getElementById('otherFileInput').addEventListener('change', function(e) {
+                handleFileUpload(e.target.files, 'other');
+            });
+        }
+
+        function handleFileUpload(files, category) {
+            const portfolio = getPortfolioData();
+            portfolio[category] = portfolio[category] || [];
+            
+            Array.from(files).forEach(file => {
+                if (file.size > 10 * 1024 * 1024) {
+                    showNotification('error', 'Ошибка', `Файл ${file.name} слишком большой (макс. 10MB)`);
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const documentData = {
+                        id: Date.now().toString(),
+                        name: file.name,
+                        type: file.type,
+                        size: formatFileSize(file.size),
+                        date: new Date().toISOString(),
+                        data: e.target.result
+                    };
+                    
+                    portfolio[category].push(documentData);
+                    savePortfolioData(portfolio);
+                    loadPortfolioDocuments();
+                    showNotification('success', 'Загружено', `Файл "${file.name}" загружен`);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function loadPortfolioDocuments() {
+            const portfolio = getPortfolioData();
+            
+            // Дипломы
+            const diplomasGrid = document.getElementById('diplomasGrid');
+            diplomasGrid.innerHTML = generateDocumentsGrid(portfolio.diplomas || [], 'diplomas');
+            
+            // Благодарности
+            const gratitudesGrid = document.getElementById('gratitudesGrid');
+            gratitudesGrid.innerHTML = generateDocumentsGrid(portfolio.gratitudes || [], 'gratitudes');
+            
+            // Прочие документы
+            const otherDocsGrid = document.getElementById('otherDocsGrid');
+            otherDocsGrid.innerHTML = generateDocumentsGrid(portfolio.other || [], 'other');
+            
+            // Статистика
+            updatePortfolioStats();
+        }
+
+        function generateDocumentsGrid(documents, category) {
+            if (documents.length === 0) {
+                return '<div class="no-documents">Нет документов</div>';
+            }
+            
+            let html = '';
+            documents.forEach((doc, index) => {
+                const icon = getFileIcon(doc.name);
+                html += `
+                    <div class="document-card">
+                        <div class="document-icon">${icon}</div>
+                        <div class="document-info">
+                            <div class="document-name">${doc.name}</div>
+                            <div class="document-meta">${doc.size} • ${formatDate(doc.date)}</div>
+                        </div>
+                        <div class="document-actions">
+                            <button class="btn btn-sm" onclick="viewDocument('${category}', ${index})">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteDocument('${category}', ${index})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            return html;
+        }
+
+        function updatePortfolioStats() {
+            const portfolio = getPortfolioData();
+            const diplomasCount = (portfolio.diplomas || []).length;
+            const gratitudesCount = (portfolio.gratitudes || []).length;
+            const otherCount = (portfolio.other || []).length;
+            const totalCount = diplomasCount + gratitudesCount + otherCount;
+            
+            document.getElementById('totalDocuments').textContent = totalCount;
+            document.getElementById('diplomasCount').textContent = diplomasCount;
+            document.getElementById('gratitudesCount').textContent = gratitudesCount;
+        }
+
+        function viewDocument(category, index) {
+            const portfolio = getPortfolioData();
+            const doc = portfolio[category][index];
+            showNotification('info', 'Просмотр', `Открывается документ: ${doc.name}`);
+            // В реальном приложении здесь можно открыть документ в новой вкладке
+            // window.open(doc.data, '_blank');
+        }
+
+        function deleteDocument(category, index) {
+            if (confirm('Удалить документ?')) {
+                const portfolio = getPortfolioData();
+                portfolio[category].splice(index, 1);
+                savePortfolioData(portfolio);
+                loadPortfolioDocuments();
+                showNotification('success', 'Удалено', 'Документ удален');
+            }
+        }
+
+        // Модуль календаря
+        function initializeCalendarModule() {
+            const today = new Date();
+            currentMonth = today.getMonth();
+            currentYear = today.getFullYear();
+            renderCalendar();
+            loadEvents();
+        }
+
+        let currentMonth = 0;
+        let currentYear = 2024;
+
+        function renderCalendar() {
+            const calendarGrid = document.getElementById('calendarGrid');
+            const monthYear = document.getElementById('currentMonthYear');
+            
+            const firstDay = new Date(currentYear, currentMonth, 1);
+            const lastDay = new Date(currentYear, currentMonth + 1, 0);
+            const daysInMonth = lastDay.getDate();
+            const startingDay = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
+            
+            const monthNames = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+            monthYear.textContent = `${monthNames[currentMonth]} ${currentYear}`;
+            
+            calendarGrid.innerHTML = '';
+            
+            // Пустые ячейки в начале
+            for (let i = 0; i < startingDay; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'calendar-day empty';
+                calendarGrid.appendChild(emptyCell);
+            }
+            
+            // Дни месяца
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayCell = document.createElement('div');
+                dayCell.className = 'calendar-day';
+                dayCell.innerHTML = `
+                    <div class="day-number">${day}</div>
+                    <div class="day-events" id="dayEvents${day}"></div>
+                `;
+                
+                dayCell.onclick = function() {
+                    selectDay(day);
+                };
+                
+                calendarGrid.appendChild(dayCell);
+            }
+            
+            // Загрузка событий для календаря
+            loadEventsForCalendar();
+        }
+
+        function changeMonth(direction) {
+            currentMonth += direction;
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            } else if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            }
+            renderCalendar();
+        }
+
+        function goToToday() {
+            const today = new Date();
+            currentMonth = today.getMonth();
+            currentYear = today.getFullYear();
+            renderCalendar();
+        }
+
+        function loadEventsForCalendar() {
+            const events = getEventsData();
+            const today = new Date();
+            
+            events.forEach(event => {
+                const eventDate = new Date(event.startDate);
+                if (eventDate.getMonth() === currentMonth && eventDate.getFullYear() === currentYear) {
+                    const day = eventDate.getDate();
+                    const dayEvents = document.getElementById(`dayEvents${day}`);
+                    if (dayEvents) {
+                        const eventDot = document.createElement('div');
+                        eventDot.className = 'event-dot';
+                        eventDot.style.backgroundColor = event.color || '#3b82f6';
+                        eventDot.title = event.title;
+                        dayEvents.appendChild(eventDot);
+                    }
+                }
+            });
+        }
+
+        function showEventModal() {
+            document.getElementById('eventModal').classList.remove('hidden');
+            
+            // Устанавливаем текущую дату по умолчанию
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('eventStartDate').value = today;
+            document.getElementById('eventEndDate').value = today;
+        }
+
+        function hideEventModal() {
+            document.getElementById('eventModal').classList.add('hidden');
+        }
+
+        function selectColor(element) {
+            document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('selected'));
+            element.classList.add('selected');
+        }
+
+        function saveEvent() {
+            const title = document.getElementById('eventTitle').value;
+            const startDate = document.getElementById('eventStartDate').value;
+            const startTime = document.getElementById('eventStartTime').value;
+            const endDate = document.getElementById('eventEndDate').value;
+            const endTime = document.getElementById('eventEndTime').value;
+            const type = document.getElementById('eventType').value;
+            const location = document.getElementById('eventLocation').value;
+            const description = document.getElementById('eventDescription').value;
+            const color = document.querySelector('.color-option.selected')?.dataset.color || '#3b82f6';
+            
+            if (!title || !startDate || !startTime || !type) {
+                showNotification('error', 'Ошибка', 'Заполните обязательные поля');
+                return;
+            }
+            
+            const events = getEventsData();
+            events.push({
+                id: Date.now().toString(),
+                title,
+                startDate,
+                startTime,
+                endDate: endDate || startDate,
+                endTime: endTime || startTime,
+                type,
+                location,
+                description,
+                color
+            });
+            
+            saveEventsData(events);
+            hideEventModal();
+            showNotification('success', 'Сохранено', 'Событие добавлено');
+            renderCalendar();
+            loadEvents();
+            
+            // Очистка формы
+            document.getElementById('eventTitle').value = '';
+            document.getElementById('eventStartDate').value = '';
+            document.getElementById('eventStartTime').value = '';
+            document.getElementById('eventEndDate').value = '';
+            document.getElementById('eventEndTime').value = '';
+            document.getElementById('eventType').value = '';
+            document.getElementById('eventLocation').value = '';
+            document.getElementById('eventDescription').value = '';
+        }
+
+        function loadEvents() {
+            const events = getEventsData();
+            const today = new Date();
+            const thisWeekEvents = events.filter(event => {
+                const eventDate = new Date(event.startDate);
+                const diffTime = eventDate - today;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                return diffDays >= 0 && diffDays <= 7;
+            });
+            
+            // Статистика
+            document.getElementById('monthEventsCount').textContent = events.length;
+            document.getElementById('weekLessonsCount').textContent = events.filter(e => e.type === 'lesson').length;
+            
+            if (thisWeekEvents.length > 0) {
+                const nextEvent = thisWeekEvents.sort((a, b) => new Date(a.startDate) - new Date(b.startDate))[0];
+                document.getElementById('nextEventTime').textContent = formatDate(nextEvent.startDate);
+            }
+            
+            // Список событий
+            updateEventsList();
+        }
+
+        function updateEventsList() {
+            const events = getEventsData();
+            const eventsList = document.getElementById('eventsList');
+            const now = new Date();
+            
+            let html = '';
+            events
+                .filter(event => new Date(event.startDate) >= now)
+                .sort((a, b) => new Date(a.startDate) - new Date(b.startDate))
+                .forEach(event => {
+                    html += `
+                        <div class="event-item" data-type="${event.type}">
+                            <div class="event-color" style="background: ${event.color}"></div>
+                            <div class="event-info">
+                                <div class="event-title">${event.title}</div>
+                                <div class="event-details">
+                                    <span><i class="far fa-calendar"></i> ${formatDate(event.startDate)}</span>
+                                    <span><i class="far fa-clock"></i> ${event.startTime}</span>
+                                    ${event.location ? `<span><i class="fas fa-map-marker-alt"></i> ${event.location}</span>` : ''}
+                                </div>
+                            </div>
+                            <div class="event-type">${getEventTypeText(event.type)}</div>
+                        </div>
+                    `;
+                });
+            
+            eventsList.innerHTML = html || '<div style="text-align: center; padding: 40px; color: var(--text-light);">Нет предстоящих событий</div>';
+        }
+
+        function toggleView() {
+            const calendarView = document.querySelector('.calendar-wrapper');
+            const listView = document.getElementById('eventsListView');
+            
+            if (listView.classList.contains('hidden')) {
+                calendarView.style.display = 'none';
+                listView.classList.remove('hidden');
+            } else {
+                calendarView.style.display = 'block';
+                listView.classList.add('hidden');
+            }
+        }
+
+        function filterEvents() {
+            const filterValue = document.getElementById('eventsFilter').value;
+            const eventItems = document.querySelectorAll('.event-item');
+            
+            eventItems.forEach(item => {
+                if (filterValue === 'all' || item.getAttribute('data-type') === filterValue) {
+                    item.style.display = '';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // Хранилища
+        function getEvaluationData() {
+            const data = localStorage.getItem(EVALUATION_STORAGE_KEY);
+            return data ? JSON.parse(data) : { groups: [] };
+        }
+
+        function saveEvaluationData(data) {
+            localStorage.setItem(EVALUATION_STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function getPortfolioData() {
+            const data = localStorage.getItem(PORTFOLIO_STORAGE_KEY);
+            return data ? JSON.parse(data) : {};
+        }
+
+        function savePortfolioData(data) {
+            localStorage.setItem(PORTFOLIO_STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function getEventsData() {
+            const data = localStorage.getItem(EVENTS_STORAGE_KEY);
+            return data ? JSON.parse(data) : [];
+        }
+
+        function saveEventsData(data) {
+            localStorage.setItem(EVENTS_STORAGE_KEY, JSON.stringify(data));
+        }
+
+        // Основные функции
+        function showModule(moduleName) {
+            document.querySelectorAll('.module').forEach(module => module.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            const targetModule = document.getElementById(moduleName);
+            if (targetModule) {
+                targetModule.classList.add('active');
+                const activeNav = document.querySelector(`[onclick="showModule('${moduleName}')"]`);
+                if (activeNav) activeNav.classList.add('active');
+                updatePageTitle(moduleName);
+                
+                if (moduleName === 'evaluation') {
+                    loadEvaluationData();
+                } else if (moduleName === 'portfolio') {
+                    loadPortfolioDocuments();
+                } else if (moduleName === 'schedule') {
+                    renderCalendar();
+                    loadEvents();
+                }
+            }
+        }
+
+        function loadEvaluationData() {
+            loadGroups();
+            loadStudentEvents();
+            loadOlympiadResults();
+            loadTeacherEvents();
+            loadPublications();
+        }
+
+        function updatePageTitle(moduleName) {
+            const titles = {
+                'dashboard': 'Панель управления',
+                'evaluation': 'Оценочный коэффициент',
+                'portfolio': 'Личное портфолио',
+                'schedule': 'Расписание'
+            };
+            document.getElementById('pageTitle').textContent = titles[moduleName] || moduleName;
+        }
+
+        function showNotifications() {
+            alert('🔔 У вас 4 новых уведомления:\n\n• Проверьте оценочный коэффициент\n• Новое расписание на следующую неделю\n• Сообщение от методиста\n• Напоминание о загрузке документов в портфолио');
+        }
+
+        function logout() {
+            if (confirm('Выйти из системы?')) {
+                localStorage.removeItem('currentUser');
+                window.location.href = 'index.html';
+            }
+        }
+
+        function viewDetails(item) {
+            alert(`📋 Просмотр деталей: ${item}`);
+        }
+
+        // Вспомогательные функции
+        function showNotification(type, title, message) {
+            const notification = document.getElementById('notification');
+            const icon = notification.querySelector('.notification-icon');
+            const titleEl = notification.querySelector('.notification-title');
+            const messageEl = notification.querySelector('.notification-message');
+            
+            notification.className = `notification ${type}`;
+            icon.className = `notification-icon fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}`;
+            titleEl.textContent = title;
+            messageEl.textContent = message;
+            
+            notification.classList.remove('hidden');
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => notification.classList.add('hidden'), 300);
+            }, 5000);
+        }
+
+        function getUserInitials(name) {
+            return name.split(' ').map(n => n[0]).join('').toUpperCase();
+        }
+
+        function getStatusText(status) {
+            const statuses = {
+                'success': 'Завершено',
+                'warning': 'Ожидает',
+                'danger': 'Ошибка'
+            };
+            return statuses[status] || status;
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('ru-RU');
+        }
+
+        function getLevelText(level) {
+            const levels = {
+                'school': 'Школьный',
+                'municipal': 'Муниципальный',
+                'regional': 'Региональный',
+                'federal': 'Федеральный',
+                'international': 'Международный',
+                'institutional': 'Внутриучрежденческий'
+            };
+            return levels[level] || level;
+        }
+
+        function getPlaceText(place) {
+            const places = {
+                '1': '1 место',
+                '2': '2 место',
+                '3': '3 место',
+                'participant': 'Участник'
+            };
+            return places[place] || place;
+        }
+
+        function getRoleText(role) {
+            const roles = {
+                'organizer': 'Организатор',
+                'speaker': 'Докладчик',
+                'participant': 'Участник',
+                'jury': 'Член жюри',
+                'moderator': 'Модератор'
+            };
+            return roles[role] || role;
+        }
+
+        function getPublicationTypeText(type) {
+            const types = {
+                'news': 'Новость',
+                'announcement': 'Анонс',
+                'press-release': 'Пресс-релиз',
+                'post-release': 'Пост-релиз',
+                'article': 'Статья'
+            };
+            return types[type] || type;
+        }
+
+        function getEventTypeText(type) {
+            const types = {
+                'lesson': 'Занятие',
+                'event': 'Мероприятие',
+                'meeting': 'Совещание',
+                'personal': 'Личное'
+            };
+            return types[type] || type;
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' bytes';
+            else if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+            else return (bytes / 1048576).toFixed(1) + ' MB';
+        }
+
+        function getFileIcon(filename) {
+            const ext = filename.split('.').pop().toLowerCase();
+            if (ext === 'pdf') return '<i class="fas fa-file-pdf"></i>';
+            if (['jpg', 'jpeg', 'png', 'gif'].includes(ext)) return '<i class="fas fa-file-image"></i>';
+            if (['doc', 'docx'].includes(ext)) return '<i class="fas fa-file-word"></i>';
+            return '<i class="fas fa-file"></i>';
+        }
+
+        // CSS для календаря (добавляем динамически)
+        const calendarStyles = `
+            .calendar-wrapper {
+                background: var(--surface);
+                border-radius: var(--radius);
+                padding: 24px;
+                margin-bottom: 24px;
+            }
+            
+            .calendar-header {
+                display: grid;
+                grid-template-columns: repeat(7, 1fr);
+                gap: 8px;
+                margin-bottom: 16px;
+                text-align: center;
+            }
+            
+            .calendar-day-header {
+                font-weight: 600;
+                color: var(--text-light);
+                padding: 8px;
+                font-size: 14px;
+            }
+            
+            .calendar-grid {
+                display: grid;
+                grid-template-columns: repeat(7, 1fr);
+                gap: 8px;
+            }
+            
+            .calendar-day {
+                min-height: 100px;
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                padding: 8px;
+                cursor: pointer;
+                transition: all 0.2s;
+            }
+            
+            .calendar-day:hover {
+                background: var(--background);
+                border-color: var(--primary);
+            }
+            
+            .calendar-day.empty {
+                background: var(--background);
+                border: 1px dashed var(--border);
+                cursor: default;
+            }
+            
+            .day-number {
+                font-weight: 600;
+                margin-bottom: 4px;
+            }
+            
+            .event-dot {
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                margin: 2px 0;
+            }
+            
+            .events-list-view {
+                background: var(--surface);
+                border-radius: var(--radius);
+                padding: 24px;
+                margin-bottom: 24px;
+            }
+            
+            .event-item {
+                display: flex;
+                align-items: center;
+                padding: 12px;
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                margin-bottom: 8px;
+            }
+            
+            .event-color {
+                width: 12px;
+                height: 12px;
+                border-radius: 50%;
+                margin-right: 12px;
+            }
+            
+            .event-info {
+                flex: 1;
+            }
+            
+            .event-title {
+                font-weight: 500;
+                margin-bottom: 4px;
+            }
+            
+            .event-details {
+                display: flex;
+                gap: 16px;
+                font-size: 12px;
+                color: var(--text-light);
+            }
+            
+            .event-details span {
+                display: flex;
+                align-items: center;
+                gap: 4px;
+            }
+            
+            .color-picker {
+                display: flex;
+                gap: 8px;
+                margin-top: 8px;
+            }
+            
+            .color-option {
+                width: 24px;
+                height: 24px;
+                border-radius: 50%;
+                cursor: pointer;
+                border: 2px solid transparent;
+            }
+            
+            .color-option.selected {
+                border-color: var(--text);
+            }
+            
+            .upload-area {
+                border: 2px dashed var(--border);
+                border-radius: var(--radius);
+                padding: 40px;
+                text-align: center;
+                margin-bottom: 24px;
+                transition: all 0.2s;
+            }
+            
+            .upload-area:hover {
+                border-color: var(--primary);
+                background: var(--primary-light);
+            }
+            
+            .documents-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 16px;
+                margin-top: 24px;
+            }
+            
+            .document-card {
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                padding: 16px;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                transition: all 0.2s;
+            }
+            
+            .document-card:hover {
+                border-color: var(--primary);
+            }
+            
+            .document-icon {
+                font-size: 24px;
+                color: var(--primary);
+            }
+            
+            .document-info {
+                flex: 1;
+            }
+            
+            .document-name {
+                font-weight: 500;
+                margin-bottom: 4px;
+            }
+            
+            .document-meta {
+                font-size: 12px;
+                color: var(--text-light);
+            }
+            
+            .group-card {
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                padding: 16px;
+                margin-bottom: 16px;
+            }
+            
+            .group-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 12px;
+            }
+            
+            .students-list {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            
+            .student-item {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 6px 12px;
+                background: var(--background);
+                border-radius: 6px;
+                font-size: 14px;
+            }
+        `;
+        
+        // Добавляем стили в документ
+        const styleSheet = document.createElement('style');
+        styleSheet.textContent = calendarStyles;
+        document.head.appendChild(styleSheet);
+
+        // Инициализация демо-данных
+        function initializeDemoData() {
+            if (!localStorage.getItem(EVALUATION_STORAGE_KEY)) {
+                const demoData = {
+                    groups: demoGroups.map(group => ({
+                        name: group.name,
+                        students: group.students.map(name => ({
+                            name: name,
+                            status: 'active'
+                        }))
+                    })),
+                    studentEvents: [
+                        {
+                            name: 'Городская олимпиада по робототехнике',
+                            date: '2024-10-15',
+                            students: ['Иванов Алексей', 'Петрова Мария']
+                        }
+                    ],
+                    olympiadResults: [
+                        {
+                            name: 'Всероссийская олимпиада по программированию',
+                            level: 'regional',
+                            student: 'Иванов Алексей',
+                            place: '2'
+                        }
+                    ],
+                    teacherEvents: [
+                        {
+                            name: 'Методический семинар',
+                            date: '2024-10-18',
+                            role: 'speaker',
+                            level: 'regional'
+                        }
+                    ],
+                    publications: [
+                        {
+                            title: 'Итоги конкурса робототехники',
+                            date: '2024-10-25',
+                            url: 'https://example.com/news/123',
+                            type: 'news'
+                        }
+                    ]
+                };
+                
+                saveEvaluationData(demoData);
+            }
+            
+            if (!localStorage.getItem(EVENTS_STORAGE_KEY)) {
+                const today = new Date();
+                const tomorrow = new Date(today);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                
+                const demoEvents = [
+                    {
+                        id: '1',
+                        title: 'Занятие по робототехнике',
+                        startDate: today.toISOString().split('T')[0],
+                        startTime: '09:00',
+                        endDate: today.toISOString().split('T')[0],
+                        endTime: '10:30',
+                        type: 'lesson',
+                        location: 'Кабинет 201, Группа Р11.1',
+                        description: 'Основы программирования Arduino',
+                        color: '#3b82f6'
+                    },
+                    {
+                        id: '2',
+                        title: 'Методическое совещание',
+                        startDate: tomorrow.toISOString().split('T')[0],
+                        startTime: '15:00',
+                        endDate: tomorrow.toISOString().split('T')[0],
+                        endTime: '16:30',
+                        type: 'meeting',
+                        location: 'Конференц-зал',
+                        description: 'Обсуждение новых учебных программ',
+                        color: '#10b981'
+                    }
+                ];
+                
+                saveEventsData(demoEvents);
+            }
+        }
+
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDemoData();
+            loadEvaluationData();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кванториум - Вход в систему</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-logo">
+                    <div class="logo-icon"><i class="fas fa-atom"></i></div>
+                    <h1>Кванториум</h1>
+                </div>
+                <h2 class="auth-title">Вход в систему</h2>
+                <p class="auth-subtitle">Введите ваши учетные данные</p>
+            </div>
+
+            <form class="auth-form" id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Электронная почта</label>
+                    <input type="email" id="email" class="form-control" placeholder="user@kvantorium.ru" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Пароль</label>
+                    <div style="position: relative;">
+                        <input type="password" id="password" class="form-control" placeholder="Введите пароль" required>
+                        <button type="button" class="password-toggle" onclick="togglePassword()" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-secondary); cursor: pointer;">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-auth">
+                    <i class="fas fa-arrow-right"></i>
+                    Войти в систему
+                </button>
+            </form>
+<!----
+            <div class="auth-divider">
+                <span>или</span>
+            </div>
+
+            <div class="demo-section">
+                <div class="demo-title">Демо-аккаунты для тестирования</div>
+                <div class="demo-accounts">
+                    <div class="demo-account" onclick="useDemoAccount('pedagog@kvantorium.ru', 'password123')">
+                        <div class="demo-account-header">
+                            <div class="demo-account-icon" style="background: var(--primary);">
+                                <i class="fas fa-chalkboard-teacher"></i>
+                            </div>
+                            <div class="demo-account-info">
+                                <div class="demo-account-role">Педагог</div>
+                                <div class="demo-account-email">pedagog@kvantorium.ru</div>
+                            </div>
+                        </div>
+                        <div class="demo-account-password">password123</div>
+                    </div>
+                    
+                    <div class="demo-account" onclick="useDemoAccount('metodist@kvantorium.ru', 'password123')">
+                        <div class="demo-account-header">
+                            <div class="demo-account-icon" style="background: var(--warning);">
+                                <i class="fas fa-tasks"></i>
+                            </div>
+                            <div class="demo-account-info">
+                                <div class="demo-account-role">Методист</div>
+                                <div class="demo-account-email">metodist@kvantorium.ru</div>
+                            </div>
+                        </div>
+                        <div class="demo-account-password">password123</div>
+                    </div>
+                    
+                    <div class="demo-account" onclick="useDemoAccount('director@kvantorium.ru', 'password123')">
+                        <div class="demo-account-header">
+                            <div class="demo-account-icon" style="background: var(--success);">
+                                <i class="fas fa-user-tie"></i>
+                            </div>
+                            <div class="demo-account-info">
+                                <div class="demo-account-role">Директор</div>
+                                <div class="demo-account-email">director@kvantorium.ru</div>
+                            </div>
+                        </div>
+                        <div class="demo-account-password">password123</div>
+                    </div>
+                    
+                    <div class="demo-account" onclick="useDemoAccount('admin@kvantorium.ru', 'password123')">
+                        <div class="demo-account-header">
+                            <div class="demo-account-icon" style="background: var(--danger);">
+                                <i class="fas fa-cogs"></i>
+                            </div>
+                            <div class="demo-account-info">
+                                <div class="demo-account-role">Администратор</div>
+                                <div class="demo-account-email">admin@kvantorium.ru</div>
+                            </div>
+                        </div>
+                        <div class="demo-account-password">password123</div>
+                    </div>
+                </div>
+            </div>-->
+        </div>
+    </div>
+
+    <div id="notification" class="notification hidden">
+        <div class="notification-icon"></div>
+        <div class="notification-content">
+            <div class="notification-title" style="font-weight: 600; font-size: 15px;"></div>
+            <div class="notification-message" style="font-size: 14px; color: var(--text-secondary);"></div>
+        </div>
+    </div>
+
+    <script>
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.querySelector('.password-toggle i');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.className = 'fas fa-eye-slash';
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.className = 'fas fa-eye';
+            }
+        }
+
+        function useDemoAccount(email, password) {
+            document.getElementById('email').value = email;
+            document.getElementById('password').value = password;
+            showNotification('info', 'Демо-аккаунт', `Выбран аккаунт: ${email}`);
+        }
+
+        function showNotification(type, title, message) {
+            const notification = document.getElementById('notification');
+            const icon = notification.querySelector('.notification-icon');
+            const titleEl = notification.querySelector('.notification-title');
+            const messageEl = notification.querySelector('.notification-message');
+            
+            notification.className = `notification ${type}`;
+            icon.className = `notification-icon fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}`;
+            titleEl.textContent = title;
+            messageEl.textContent = message;
+            
+            notification.classList.remove('hidden');
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => notification.classList.add('hidden'), 300);
+            }, 3000);
+        }
+
+        function initializeDemoUsers() {
+            localStorage.removeItem('kvantorium_users');
+            localStorage.removeItem('currentUser');
+            
+            const demoUsers = [
+                { 
+                    id: '1', 
+                    name: 'Бабкина Екатерина Альбертовна', 
+                    email: 'pedagog@kvantorium.ru', 
+                    password: 'password123', 
+                    role: 'pedagog', 
+                    department: 'Робототехника', 
+                    status: 'active', 
+                    createdAt: new Date().toISOString() 
+                },
+                { 
+                    id: '2', 
+                    name: 'Петров Иван Сергеевич', 
+                    email: 'metodist@kvantorium.ru', 
+                    password: 'password123', 
+                    role: 'metodist', 
+                    department: 'Учебный отдел', 
+                    status: 'active', 
+                    createdAt: new Date().toISOString() 
+                },
+                { 
+                    id: '3', 
+                    name: 'Сидорова Мария Владимировна', 
+                    email: 'director@kvantorium.ru', 
+                    password: 'password123', 
+                    role: 'director', 
+                    department: 'Администрация', 
+                    status: 'active', 
+                    createdAt: new Date().toISOString() 
+                },
+                { 
+                    id: '4', 
+                    name: 'Кузнецов Алексей Дмитриевич', 
+                    email: 'admin@kvantorium.ru', 
+                    password: 'password123', 
+                    role: 'admin', 
+                    department: 'IT отдел', 
+                    status: 'active', 
+                    createdAt: new Date().toISOString() 
+                }
+            ];
+            
+            localStorage.setItem('kvantorium_users', JSON.stringify(demoUsers));
+            return demoUsers;
+        }
+
+        function checkLogin(email, password) {
+            let users = JSON.parse(localStorage.getItem('kvantorium_users'));
+            
+            if (!users || users.length === 0) {
+                users = initializeDemoUsers();
+            }
+            
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                return user;
+            } else {
+                return null;
+            }
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const btn = document.querySelector('.btn-auth');
+            
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Вход...';
+            
+            setTimeout(() => {
+                const user = checkLogin(email, password);
+                
+                if (user) {
+                    localStorage.setItem('currentUser', JSON.stringify(user));
+                    showNotification('success', 'Успешный вход', `Добро пожаловать, ${user.name}!`);
+                    
+                    setTimeout(() => {
+                        if (user.role === 'admin') window.location.href = 'admin.html';
+                        else if (user.role === 'metodist') window.location.href = 'metodist.html';
+                        else if (user.role === 'director') window.location.href = 'direktor.html';
+                        else window.location.href = 'pedagog.html';
+                    }, 1000);
+                } else {
+                    showNotification('error', 'Ошибка входа', 'Неверный email или пароль');
+                    btn.disabled = false;
+                    btn.innerHTML = originalText;
+                }
+            }, 1000);
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDemoUsers();
+            
+            const currentUser = localStorage.getItem('currentUser');
+            if (currentUser) {
+                try {
+                    const user = JSON.parse(currentUser);
+                    showNotification('info', 'Уже авторизованы', `Вы вошли как ${user.name}`);
+                    
+                    setTimeout(() => {
+                        if (user.role === 'admin') window.location.href = 'admin.html';
+                        else if (user.role === 'metodist') window.location.href = 'metodist.html';
+                        else if (user.role === 'director') window.location.href = 'direktor.html';
+                        else window.location.href = 'pedagog.html';
+                    }, 2000);
+                } catch (e) {
+                    localStorage.removeItem('currentUser');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
